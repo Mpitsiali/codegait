@@ -7,20 +7,35 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Logo: the first letter is a key cap; it presses down on hover. */
 .brand {
-  font-family: var(--font-mono);
+  display: inline-flex;
+  align-items: center;
   font-weight: 600;
   font-size: var(--fs-md);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
-.brandMark {
+.brandKey {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  margin-right: 2px;
+  border: 1px solid var(--accent-line);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: var(--raised);
   color: var(--accent);
-  animation: blink 1.2s steps(1) infinite;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  transition:
+    transform var(--t-fast) var(--ease),
+    border-bottom-width var(--t-fast) var(--ease);
 }
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
+.brand:hover .brandKey {
+  transform: translateY(2px);
+  border-bottom-width: 1px;
 }
 
 .nav {

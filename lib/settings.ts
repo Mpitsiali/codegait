@@ -12,6 +12,7 @@ export interface Settings {
   sound: boolean;
 }
 
+// Storage keys keep the old "codetyper." prefix so saved snippets and progress survive the rename.
 const KEY = "codetyper.settings.v1";
 const MODES: PlayMode[] = ["rounds", "sprint", "full"];
 const SECS: SprintSecs[] = [30, 60, 120];

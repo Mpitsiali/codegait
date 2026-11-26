@@ -7,13 +7,14 @@ import type { KeyEvent } from "./engine.ts";
 import { ACHIEVEMENTS, dayKey, dayStreak, keyLatency, type Achievement, type PlayMode } from "./game.ts";
 import { arrayOf, isObject, num, readJSON, recordOf, str, writeJSON } from "./storage.ts";
 
+// Storage keys keep the old "codetyper." prefix so saved snippets and progress survive the rename.
 const RUNS_KEY = "codetyper.runs.v1";
 const BESTS_KEY = "codetyper.stats.v1"; // name kept so earlier bests still load
 const PROFILE_KEY = "codetyper.profile.v1";
 const MAX_RUNS = 500;
 
 /** Fired on window after every recorded run, so always-mounted UI (header streak) can refresh. */
-export const PROGRESS_EVENT = "codetyper:progress";
+export const PROGRESS_EVENT = "codegait:progress";
 
 const MODES: PlayMode[] = ["rounds", "sprint", "full"];
 

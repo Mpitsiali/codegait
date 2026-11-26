@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "code_typer",
-  description: "Learn code by typing it",
+  title: "CodeGait",
+  description: "Type code one step at a time, with an explanation for every step.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

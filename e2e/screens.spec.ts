@@ -17,7 +17,7 @@ for (const [label, viewport] of [
     await page.setViewportSize(viewport);
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Learn code/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Type code one step/ })).toBeVisible();
     await shot(page, `${label}-1-home`);
 
     await page.goto("/new/");
@@ -55,7 +55,7 @@ for (const [label, viewport] of [
     await shot(page, `${label}-8-stats`);
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Learn code/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Type code one step/ })).toBeVisible();
     await shot(page, `${label}-9-home-after`);
   });
 }

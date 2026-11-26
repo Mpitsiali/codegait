@@ -1,4 +1,4 @@
-# code_typer
+# CodeGait
 
 Learn code by typing it. Paste code (or an AI-generated exercise), type it step by step with an explanation per step, then answer a quiz. Desktop only (needs a physical US keyboard layout).
 

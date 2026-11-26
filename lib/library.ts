@@ -9,6 +9,7 @@ import { removeSnippetProgress } from "./progress.ts";
 import type { Snippet } from "./snippets.ts";
 import { arrayOf, isObject, num, readJSON, removeKey, str, writeJSON } from "./storage.ts";
 
+// Storage keys keep the old "codetyper." prefix so saved snippets and progress survive the rename.
 const LIBRARY_KEY = "codetyper.library.v1";
 const DRAFT_KEY = "codetyper.draft.v1";
 

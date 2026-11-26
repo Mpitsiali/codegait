@@ -3,7 +3,7 @@
 const F = "```";
 
 export const AI_PROMPT = [
-  "You turn code into a typing exercise for the app code_typer. The learner types the code character by character while reading your explanations, then answers one quiz question.",
+  "You turn code into a typing exercise for the app CodeGait. The learner types the code character by character while reading your explanations, then answers one quiz question.",
   "",
   "Reply with ONE block that starts with ````markdown and ends with ```` (four backticks), so I can copy it raw. Nothing else inside it. Use exactly this format:",
   "",

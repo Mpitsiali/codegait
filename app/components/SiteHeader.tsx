@@ -15,8 +15,11 @@ export default function SiteHeader() {
   const path = usePathname() ?? "/";
   return (
     <header className={styles.header}>
-      <Link href="/" className={styles.brand} aria-label="code_typer home">
-        code<span className={styles.brandMark}>_</span>typer
+      <Link href="/" className={styles.brand} aria-label="CodeGait home">
+        <span className={styles.brandKey} aria-hidden="true">
+          C
+        </span>
+        <span aria-hidden="true">odeGait</span>
       </Link>
       <nav className={styles.nav} aria-label="Main">
         {NAV.map((n) => (
