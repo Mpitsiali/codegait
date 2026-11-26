@@ -43,8 +43,11 @@ export default function LibraryView() {
   return (
     <>
       <section className={styles.intro}>
-        <h1 className={styles.title}>Type code one step at a time.</h1>
-        <p className={styles.sub}>Each step explains what the code does. A short quiz at the end checks you got it.</p>
+        <h1 className={styles.title}>Type the code. Get the idea.</h1>
+        <p className={styles.sub}>
+          Paste any snippet. Type it step by step while each step explains what it does.
+          <br />A quick quiz at the end checks you got it.
+        </p>
       </section>
 
       {items.length > 0 && (

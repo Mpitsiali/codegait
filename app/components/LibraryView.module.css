@@ -10,7 +10,7 @@
 .sub {
   margin-top: var(--s-2);
   color: var(--muted);
-  max-width: 56ch;
+  max-width: 72ch;
 }
 
 .section + .section {

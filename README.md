@@ -1,6 +1,8 @@
 # CodeGait
 
-Learn code by typing it. Paste code (or an AI-generated exercise), type it step by step with an explanation per step, then answer a quiz. Desktop only (needs a physical US keyboard layout).
+**Type the code. Get the idea.**
+
+Paste any snippet (or an AI-explained version of it), type it step by step while each step explains what it does, then check yourself with a quick quiz. Desktop only (needs a physical US keyboard layout).
 
 Static site: no backend. Snippets and stats live in the browser's `localStorage`; share links carry the snippet in the URL hash.
 
