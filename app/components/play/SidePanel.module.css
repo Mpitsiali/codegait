@@ -126,7 +126,8 @@
   font-weight: 600;
   color: var(--muted);
 }
-.current .stepName {
+.current .stepName,
+.current .oneLine {
   color: var(--text);
 }
 .next {
@@ -143,17 +144,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.explain {
-  font-size: var(--fs-sm);
-  line-height: 1.6;
-  animation: open var(--t-med) var(--ease);
-}
-@keyframes open {
-  from {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
 }
 .visuallyHidden {
   position: absolute;

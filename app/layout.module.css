@@ -1,5 +1,5 @@
 .shell {
-  max-width: 76rem;
+  max-width: 96rem;
   margin: 0 auto;
   padding-inline: max(var(--s-5), env(safe-area-inset-left, 0px)) max(var(--s-5), env(safe-area-inset-right, 0px));
   padding-bottom: var(--s-8);

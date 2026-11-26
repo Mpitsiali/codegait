@@ -1,19 +1,57 @@
-/* Practice screen: side panel on the left, the code on the right. */
+/*
+ * Practice screen: snippet + controls on the left, the code in the middle, the step's
+ * explanation on the right. Under 1200px the explanation sits above the code; under
+ * 900px everything stacks.
+ */
 .layout {
   display: grid;
-  grid-template-columns: 18rem minmax(0, 1fr);
+  grid-template-columns: 16rem minmax(0, 1fr);
+  grid-template-areas: "side main";
   gap: var(--s-5);
   align-items: start;
 }
+.withExplain {
+  grid-template-columns: 16rem minmax(0, 1fr) 20rem;
+  grid-template-areas: "side main explain";
+}
+.sideArea {
+  grid-area: side;
+  min-width: 0;
+}
+.explainArea {
+  grid-area: explain;
+  min-width: 0;
+  position: sticky;
+  top: var(--s-4);
+}
 .main {
+  grid-area: main;
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
   min-width: 0;
 }
+@media (max-width: 1199px) {
+  .withExplain {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "side explain"
+      "side main";
+  }
+  .explainArea {
+    position: static;
+  }
+}
 @media (max-width: 900px) {
-  .layout {
+  .layout,
+  .withExplain {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "side"
+      "explain"
+      "main";
   }
 }
 
