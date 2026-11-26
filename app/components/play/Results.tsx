@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { keyLatency, wpmSeries, type PlayMode } from "../../../lib/game";
 import { keyFor, keyName } from "../../../lib/keyboard";
@@ -8,8 +7,9 @@ import type { RunOutcome } from "../../../lib/progress";
 import { topMissed, type Combined } from "../../../lib/session";
 import type { QuizData } from "../../../lib/snippets";
 import Quiz from "../Quiz";
+import { Button, Details, Icon, Stars } from "../ui";
 import Keyboard from "./Keyboard";
-import styles from "./play.module.css";
+import styles from "./Results.module.css";
 
 export interface RunSummary {
   mode: PlayMode;
@@ -41,14 +41,14 @@ function useCountUp(to: number, ms = 900): number {
 }
 
 function Sparkline({ values }: { values: number[] }) {
-  if (values.length < 2) return <div className={styles.muted}>Type a bit longer to see your speed over time.</div>;
+  if (values.length < 2) return <p className={styles.muted}>Type a bit longer to see your speed over time.</p>;
   const W = 320;
-  const H = 70;
+  const H = 72;
   const max = Math.max(...values, 10);
-  const pts = values.map((v, i) => [(i / (values.length - 1)) * W, H - (v / max) * (H - 6) - 3]);
+  const pts = values.map((v, i) => [(i / (values.length - 1)) * W, H - (v / max) * (H - 8) - 4]);
   const d = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={styles.spark} role="img" aria-label="Words per minute over time">
+    <svg viewBox={`0 0 ${W} ${H}`} className={styles.spark} role="img" aria-label="Words per minute over the run">
       <path d={`${d} L${W},${H} L0,${H} Z`} className={styles.sparkArea} />
       <path d={d} className={styles.sparkLine} />
     </svg>
@@ -92,145 +92,149 @@ export default function Results({
   for (const id of Object.keys(heat)) heat[id] = Math.min(1, heat[id] / hits[id] / 0.5);
 
   return (
-    <section className={styles.results}>
+    <section className={styles.results} aria-labelledby="results-title">
       {newBest && <Confetti />}
-      <div className={styles.resultsTop}>
-        <div className={styles.stars} aria-label={`${summary.stars} of 3 stars`}>
-          {[1, 2, 3].map((n) => (
-            <span
-              key={n}
-              className={`${styles.star} ${n <= summary.stars ? styles.starOn : ""}`}
-              style={{ animationDelay: `${n * 0.18}s` }}
-            >
-              ★
-            </span>
-          ))}
-        </div>
-        <h2 className={styles.resultsTitle}>{TITLES[summary.mode]}</h2>
-        {newBest && <div className={styles.badgeBest}>New best!</div>}
-        {firstClear && <div className={styles.badgeBest}>First clear</div>}
+
+      <div className={styles.top}>
+        <Stars n={summary.stars} size={30} pop />
+        <h2 id="results-title" className={styles.title}>
+          {TITLES[summary.mode]}
+        </h2>
+        {newBest && <span className={styles.badge}>New best</span>}
+        {firstClear && <span className={styles.badgeQuiet}>First clear</span>}
       </div>
 
-      <div className={styles.resultStats}>
-        <Stat v={Math.round(c.wpm)} l="wpm" />
-        <Stat v={`${Math.round(c.accuracy)}%`} l="accuracy" />
-        <Stat v={shown.toLocaleString()} l="score" />
+      <div className={styles.headline}>
+        <Big value={Math.round(c.wpm)} label="wpm" />
+        <Big value={`${Math.round(c.accuracy)}%`} label="accuracy" />
+        <Big value={shown.toLocaleString()} label="score" />
       </div>
       {outcome?.previous && !newBest && (
-        <div className={styles.muted}>
+        <p className={styles.best}>
           Your best: {outcome.previous.bestWpm} wpm · {outcome.previous.bestAccuracy}% ·{" "}
           {(outcome.previous.bestScore ?? 0).toLocaleString()}
-        </div>
+        </p>
       )}
 
-      <div className={styles.resultActions}>
-        <button className={`${styles.btn} ${styles.btnPrimary}`} onClick={onRetry}>
+      <div className={styles.actions}>
+        <Button variant="primary" size="lg" onClick={onRetry}>
+          <Icon.Restart />
           Play again
-        </button>
-        <button className={styles.btn} onClick={onChangeMode}>
-          Change mode
-        </button>
-        <Link href={nextHref} className={styles.btn}>
+        </Button>
+        <Button href={nextHref} size="lg">
           Next snippet
-        </Link>
+          <Icon.ArrowRight />
+        </Button>
+        <Button variant="ghost" onClick={onChangeMode}>
+          Change mode
+        </Button>
       </div>
 
       {quiz && <Quiz quiz={quiz} />}
 
       {outcome && outcome.unlocked.length > 0 && (
+        <div>
+          <h3 className={styles.metricTitle}>
+            {outcome.unlocked.length === 1 ? "New achievement" : `${outcome.unlocked.length} new achievements`}
+          </h3>
         <div className={styles.unlocks}>
           {outcome.unlocked.map((a, i) => (
-            <div key={a.id} className={styles.unlock} style={{ animationDelay: `${0.4 + i * 0.15}s` }}>
-              <span className={styles.unlockIcon}>🏆</span>
+            <div key={a.id} className={styles.unlock} style={{ animationDelay: `${400 + i * 150}ms` }}>
+              <span className={styles.unlockIcon}>
+                <Icon.Trophy size={18} />
+              </span>
               <div>
-                <b>{a.title}</b>
-                <div className={styles.muted}>{a.desc}</div>
+                <div className={styles.unlockTitle}>{a.title}</div>
+                <div className={styles.unlockDesc}>{a.desc}</div>
               </div>
             </div>
           ))}
         </div>
-      )}
-
-      <details className={styles.details}>
-        <summary>Typing details: speed over time, slow keys, misses</summary>
-        <div className={styles.detailsBody}>
-          <div className={styles.resultStats}>
-            <Stat v={c.maxStreak} l="best combo" />
-            <Stat v={`${(c.ms / 1000).toFixed(1)}s`} l="typing time" />
-            <Stat v={c.correct} l="characters" />
-            {outcome && outcome.dayStreak > 0 && <Stat v={outcome.dayStreak} l="day streak" />}
-          </div>
-      <div className={styles.metrics}>
-        <div className={styles.metricCard}>
-          <div className={styles.metricTitle}>Speed over time</div>
-          <Sparkline values={series} />
-        </div>
-        <div className={styles.metricCard}>
-          <div className={styles.metricTitle}>Slowest keys</div>
-          {slow.length ? (
-            <div className={styles.keyChips}>
-              {slow.map((s) => (
-                <span key={s.key} className={styles.keyChip}>
-                  <code>{keyName(s.key)}</code> {Math.round(s.avgMs)} ms
-                </span>
-              ))}
-            </div>
-          ) : (
-            <div className={styles.muted}>Not enough data yet.</div>
-          )}
-          <div className={styles.metricTitle} style={{ marginTop: "1rem" }}>
-            Most missed
-          </div>
-          {missed.length ? (
-            <div className={styles.keyChips}>
-              {missed.map(([k, n]) => (
-                <span key={k} className={`${styles.keyChip} ${styles.keyChipBad}`}>
-                  <code>{keyName(k)}</code> ×{n}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <div className={styles.muted}>No misses. Clean run.</div>
-          )}
-        </div>
-      </div>
-
-      {missed.length > 0 && (
-        <div className={styles.metricCard}>
-          <div className={styles.metricTitle}>Where you missed</div>
-          <Keyboard heat={heat} />
         </div>
       )}
 
+      <Details summary="Typing details: speed over time, slow keys, misses">
+        <div className={styles.detailStats}>
+          <Small value={c.maxStreak} label="best combo" />
+          <Small value={`${(c.ms / 1000).toFixed(1)}s`} label="typing time" />
+          <Small value={c.correct} label="characters" />
+          <Small value={c.errors} label="blocked keys" />
+          {outcome && outcome.dayStreak > 0 && <Small value={outcome.dayStreak} label="day streak" />}
         </div>
-      </details>
-
+        <div className={styles.metrics}>
+          <div>
+            <h3 className={styles.metricTitle}>Speed over time</h3>
+            <Sparkline values={series} />
+          </div>
+          <div>
+            <h3 className={styles.metricTitle}>Slowest keys</h3>
+            {slow.length ? (
+              <div className={styles.chips}>
+                {slow.map((s) => (
+                  <span key={s.key} className={styles.chip}>
+                    <code>{keyName(s.key)}</code> {Math.round(s.avgMs)} ms
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className={styles.muted}>Not enough data yet.</p>
+            )}
+            <h3 className={styles.metricTitle}>Most missed</h3>
+            {missed.length ? (
+              <div className={styles.chips}>
+                {missed.map(([k, n]) => (
+                  <span key={k} className={`${styles.chip} ${styles.chipBad}`}>
+                    <code>{keyName(k)}</code> ×{n}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className={styles.muted}>No misses. Clean run.</p>
+            )}
+          </div>
+        </div>
+        {missed.length > 0 && (
+          <div className={styles.heat}>
+            <h3 className={styles.metricTitle}>Where you missed</h3>
+            <Keyboard heat={heat} />
+          </div>
+        )}
+      </Details>
     </section>
   );
 }
 
-function Stat({ v, l }: { v: string | number; l: string }) {
+function Big({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className={styles.resultStat}>
-      <div className={styles.resultStatValue}>{v}</div>
-      <div className={styles.hudLabel}>{l}</div>
+    <div className={styles.big}>
+      <span className={styles.bigValue}>{value}</span>
+      <span className={styles.bigLabel}>{label}</span>
     </div>
   );
 }
 
-function Confetti() {
-  const pieces = Array.from({ length: 28 }, (_, i) => i);
+function Small({ value, label }: { value: string | number; label: string }) {
   return (
-    <div className={styles.confetti} aria-hidden>
-      {pieces.map((i) => (
+    <div className={styles.small}>
+      <span className={styles.smallValue}>{value}</span>
+      <span className={styles.bigLabel}>{label}</span>
+    </div>
+  );
+}
+
+/** A small burst from the top, only for a new best. Theme colors only. */
+function Confetti() {
+  return (
+    <div className={styles.confetti} aria-hidden="true">
+      {Array.from({ length: 22 }, (_, i) => (
         <i
           key={i}
           style={
             {
-              "--x": `${(i * 37) % 100}%`,
-              "--d": `${(i % 7) * 0.06}s`,
+              "--x": `${8 + ((i * 37) % 84)}%`,
+              "--d": `${(i % 6) * 60}ms`,
               "--r": `${(i * 53) % 360}deg`,
-              "--hue": (i * 47) % 360,
+              "--c": ["var(--accent)", "var(--good)", "var(--warn)"][i % 3],
             } as React.CSSProperties
           }
         />

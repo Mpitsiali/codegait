@@ -13,16 +13,6 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  turbopack: {
-    rules: {
-      // Only the Tailwind entry file. A "*.css" glob also catches *.module.css and
-      // re-labels it as plain CSS, which breaks CSS modules (classes become undefined).
-      "globals.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;

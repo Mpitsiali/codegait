@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { ACHIEVEMENTS, dayStreak } from "../../lib/game";
+import { ACHIEVEMENTS, dayStreak, MODE_NAMES } from "../../lib/game";
 import { keyFor, keyName } from "../../lib/keyboard";
 import { getProfile, getRuns, type RunRecord } from "../../lib/progress";
 import Keyboard from "./play/Keyboard";
-import p from "./play/play.module.css";
-import styles from "./app.module.css";
+import { Button, cx, Details, Icon, PageHead, SectionHead, Stars } from "./ui";
+import styles from "./StatsView.module.css";
 
 export default function StatsView() {
   const [profile] = useState(getProfile);
@@ -18,6 +17,7 @@ export default function StatsView() {
   const bestWpm = runs.reduce((n, r) => Math.max(n, r.wpm), 0);
   const recent = runs.slice(-20);
   const avgAcc = recent.length ? recent.reduce((n, r) => n + r.accuracy, 0) / recent.length : 0;
+  const unlockedCount = Object.keys(profile.achievements).length;
 
   // Lifetime miss rate per physical key.
   const perKey: Record<string, { hits: number; misses: number }> = {};
@@ -47,14 +47,13 @@ export default function StatsView() {
   if (runs.length === 0) {
     return (
       <>
-        <h1 className={styles.pageTitle}>Stats</h1>
-        <div className={styles.empty} style={{ marginTop: "1.5rem" }}>
-          No runs yet. Finish one and your speed history, weak keys and achievements show up here.
-          <p style={{ marginTop: "1rem" }}>
-            <Link href="/" className={`${styles.btn} ${styles.primary}`}>
-              Pick a snippet
-            </Link>
-          </p>
+        <PageHead title="Stats" />
+        <div className={styles.empty}>
+          <p>No runs yet. Finish one and your speed history, weak keys and achievements show up here.</p>
+          <Button href="/" variant="primary">
+            Pick a snippet
+            <Icon.ArrowRight />
+          </Button>
         </div>
       </>
     );
@@ -62,64 +61,54 @@ export default function StatsView() {
 
   return (
     <>
-      <div className={styles.pageHead}>
-        <div>
-          <h1 className={styles.pageTitle}>Stats</h1>
-          <p className={styles.pageSub}>Everything is stored in this browser.</p>
-        </div>
-      </div>
+      <PageHead title="Stats" sub="Everything is stored in this browser." />
 
-      <section className={styles.statTiles}>
-        <Tile label="Day streak" value={streak} />
+      <section className={styles.tiles}>
+        <Tile label="Day streak" value={streak} icon={streak > 0 ? <Icon.Flame size={20} /> : undefined} />
         <Tile label="Runs" value={runs.length} />
-        <Tile label="Typing time" value={`${Math.round(totalMs / 60000)} min`} />
         <Tile label="Best wpm" value={Math.round(bestWpm)} />
-        <Tile label="Accuracy (last 20)" value={`${Math.round(avgAcc)}%`} />
+        <Tile label="Accuracy, last 20" value={`${Math.round(avgAcc)}%`} />
+        <Tile label="Typing time" value={totalMs < 60_000 ? "<1 min" : `${Math.round(totalMs / 60000)} min`} />
       </section>
 
       <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>Words per minute, last {Math.min(50, runs.length)} runs</h2>
-        </div>
+        <SectionHead title="Words per minute" note={runs.length === 1 ? "your first run" : `last ${Math.min(50, runs.length)} runs`} />
         <WpmChart runs={runs.slice(-50)} />
       </section>
 
       <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>Weak keys</h2>
-          <span className={styles.sectionNote}>Redder = missed more often</span>
-        </div>
-        <div className={styles.statsKeys}>
-          <div className={p.kbWrap}>
+        <SectionHead title="Weak keys" note="redder = missed more often" />
+        <div className={styles.panel}>
+          <div className={styles.keys}>
             <Keyboard heat={heat} />
           </div>
-          <div className={styles.statsKeyLists}>
+          <div className={styles.keyLists}>
             <div>
-              <div className={p.metricTitle}>Most missed</div>
+              <h3 className={styles.listTitle}>Most missed</h3>
               {missed.length ? (
-                <div className={p.keyChips}>
+                <div className={styles.chips}>
                   {missed.map((m) => (
-                    <span key={m.key} className={`${p.keyChip} ${p.keyChipBad}`}>
+                    <span key={m.key} className={cx(styles.chip, styles.chipBad)}>
                       <code>{keyName(m.key)}</code> {Math.round(m.rate * 100)}%
                     </span>
                   ))}
                 </div>
               ) : (
-                <div className={p.muted}>No misses yet.</div>
+                <p className={styles.muted}>No misses yet.</p>
               )}
             </div>
             <div>
-              <div className={p.metricTitle}>Slowest keys</div>
+              <h3 className={styles.listTitle}>Slowest keys</h3>
               {slow.length ? (
-                <div className={p.keyChips}>
-                  {slow.map((s) => (
-                    <span key={s.key} className={p.keyChip}>
-                      <code>{keyName(s.key)}</code> {Math.round(s.ms)} ms
+                <div className={styles.chips}>
+                  {slow.map((k) => (
+                    <span key={k.key} className={styles.chip}>
+                      <code>{keyName(k.key)}</code> {Math.round(k.ms)} ms
                     </span>
                   ))}
                 </div>
               ) : (
-                <div className={p.muted}>Needs 10+ presses per key.</div>
+                <p className={styles.muted}>Needs 10+ presses per key.</p>
               )}
             </div>
           </div>
@@ -127,36 +116,34 @@ export default function StatsView() {
       </section>
 
       <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>Achievements</h2>
-          <span className={styles.sectionNote}>
-            {Object.keys(profile.achievements).length} / {ACHIEVEMENTS.length}
-          </span>
-        </div>
-        <div className={styles.achGrid}>
+        <SectionHead title="Achievements" note={`${unlockedCount} of ${ACHIEVEMENTS.length}`} />
+        <ul className={styles.achievements}>
           {ACHIEVEMENTS.map((a) => {
             const at = profile.achievements[a.id];
             return (
-              <div key={a.id} className={`${styles.ach} ${at ? styles.achOn : ""}`}>
-                <span className={styles.achIcon}>{at ? "🏆" : "🔒"}</span>
+              <li key={a.id} className={cx(styles.ach, at && styles.achOn)}>
+                <span className={styles.achIcon}>{at ? <Icon.Trophy /> : <Icon.Lock />}</span>
                 <div>
-                  <b>{a.title}</b>
-                  <div className={styles.cardMeta}>{a.desc}</div>
+                  <div className={styles.achTitle}>{a.title}</div>
+                  <div className={styles.achDesc}>{a.desc}</div>
                 </div>
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       </section>
     </>
   );
 }
 
-function Tile({ label, value }: { label: string; value: string | number }) {
+function Tile({ label, value, icon }: { label: string; value: string | number; icon?: React.ReactNode }) {
   return (
-    <div className={styles.statTile}>
-      <div className={styles.statTileLabel}>{label}</div>
-      <div className={styles.statTileValue}>{value}</div>
+    <div className={styles.tile}>
+      <div className={styles.tileValue}>
+        {icon}
+        {value}
+      </div>
+      <div className={styles.tileLabel}>{label}</div>
     </div>
   );
 }
@@ -186,7 +173,7 @@ function WpmChart({ runs }: { runs: RunRecord[] }) {
   }
 
   return (
-    <div className={styles.chartCard}>
+    <div className={styles.panel}>
       <div className={styles.chartWrap}>
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -205,7 +192,9 @@ function WpmChart({ runs }: { runs: RunRecord[] }) {
             </g>
           ))}
           <path d={d} className={styles.chartLine} />
-          {runs.length === 1 && <circle cx={x(0)} cy={y(runs[0].wpm)} r={5} className={styles.chartDot} />}
+          {runs.map((r, i) => (
+            <circle key={r.at} cx={x(i)} cy={y(r.wpm)} r={runs.length > 25 ? 2 : 3} className={styles.chartPoint} />
+          ))}
           {h && hover !== null && (
             <>
               <line x1={x(hover)} x2={x(hover)} y1={T} y2={H - B} className={styles.chartCross} />
@@ -224,15 +213,17 @@ function WpmChart({ runs }: { runs: RunRecord[] }) {
             className={styles.tooltip}
             style={{ left: `${(x(hover) / W) * 100}%`, top: `${(y(h.wpm) / H) * 100}%` }}
           >
-            <b>{Math.round(h.wpm)} wpm</b> · {Math.round(h.accuracy)}% · {"★".repeat(h.stars)}
+            <div className={styles.tooltipHead}>
+              <b>{Math.round(h.wpm)} wpm</b> · {Math.round(h.accuracy)}% <Stars n={h.stars} size={11} />
+            </div>
             <div>
-              {h.title} · {h.mode}
+              {h.title} · {MODE_NAMES[h.mode]}
             </div>
           </div>
         )}
       </div>
-      <details className={styles.promptDetails}>
-        <summary>Show as table</summary>
+      <Details summary="Show as table" className={styles.tableDetails}>
+        <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead>
             <tr>
@@ -249,7 +240,7 @@ function WpmChart({ runs }: { runs: RunRecord[] }) {
               <tr key={r.at}>
                 <td>{new Date(r.at).toLocaleString()}</td>
                 <td>{r.title}</td>
-                <td>{r.mode}</td>
+                <td>{MODE_NAMES[r.mode]}</td>
                 <td>{Math.round(r.wpm)}</td>
                 <td>{Math.round(r.accuracy)}%</td>
                 <td>{r.score.toLocaleString()}</td>
@@ -257,7 +248,8 @@ function WpmChart({ runs }: { runs: RunRecord[] }) {
             ))}
           </tbody>
         </table>
-      </details>
+        </div>
+      </Details>
     </div>
   );
 }

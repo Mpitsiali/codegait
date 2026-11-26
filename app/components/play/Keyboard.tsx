@@ -1,10 +1,11 @@
 "use client";
 
-import { fingerIndex, fingerLabel, keyFor, ROWS, type Finger, type KeyDef } from "../../../lib/keyboard";
-import styles from "./play.module.css";
+import { fingerLabel, keyFor, ROWS, type Finger, type KeyDef } from "../../../lib/keyboard";
+import { cx } from "../ui";
+import styles from "./Keyboard.module.css";
 
-/** One hue per finger: L pinky..L index, R index..R pinky, thumb. Muted so the glow stands out. */
-export const FINGER_HUES = [330, 280, 220, 175, 140, 45, 25, 0, 200];
+/** Muted tint per finger (same finger, same tint on both hands), from the design tokens. */
+export const fingerTint = (f: Finger) => `var(--finger-${f.name})`;
 
 export interface LastPress {
   /** Character actually typed ("\n" for Enter). */
@@ -31,7 +32,7 @@ export default function Keyboard({
   const flashId = last ? keyFor(last.ch)?.key.id : undefined;
 
   return (
-    <div className={`${styles.keyboard} ${heat ? styles.keyboardHeat : ""}`} aria-hidden>
+    <div className={cx(styles.keyboard, heat && styles.heat)} aria-hidden="true">
       {ROWS.map((row, ri) => {
         const units = row.reduce((n, k) => n + k.w, 0);
         const pad = (ROW_UNITS - units) / 2;
@@ -42,11 +43,12 @@ export default function Keyboard({
               const isTarget = target?.key.id === k.id || target?.shiftKey?.id === k.id;
               const isFlash = flashId === k.id;
               const h = heat?.[k.id];
-              const cls = [
+              const cls = cx(
                 styles.key,
-                isTarget ? styles.keyTarget : "",
-                isFlash ? (last!.ok ? styles.keyFlashOk : styles.keyFlashBad) : "",
-              ].join(" ");
+                isTarget && styles.target,
+                isFlash && (last!.ok ? styles.flashOk : styles.flashBad),
+                h !== undefined && styles.hot,
+              );
               return (
                 <div
                   key={isFlash ? `${k.id}-${last!.n}` : k.id}
@@ -54,7 +56,7 @@ export default function Keyboard({
                   style={
                     {
                       flex: `${k.w} 1 0`,
-                      "--hue": FINGER_HUES[fingerIndex(k.finger)],
+                      "--finger": fingerTint(k.finger),
                       ...(h !== undefined ? { "--heat": h } : {}),
                     } as React.CSSProperties
                   }

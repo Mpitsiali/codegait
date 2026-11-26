@@ -24,6 +24,8 @@ for (const [label, viewport] of [
     await shot(page, `${label}-2-add-empty`);
     await page.getByRole("button", { name: "Load an example" }).click();
     await shot(page, `${label}-3-add-filled`);
+    await page.getByLabel(/Paste the AI/).fill("def add(a, b):\n    ## plain comment\n    return a + b\n");
+    await shot(page, `${label}-3b-add-plain`);
 
     await page.goto(`/play/?id=${GO_ERRORS.id}`);
     await expect(page.getByRole("button", { name: /Start/ })).toBeVisible();
@@ -32,11 +34,15 @@ for (const [label, viewport] of [
     await startRun(page, /Step 1 of 3: type the code/);
     const first = GO_ERRORS.blocks[0].code;
     await typeCode(page, first.slice(0, 20));
-    await page.keyboard.type("Q"); // one mistake, to show the red state
+    await page.keyboard.type("Q"); // one blocked wrong key, to show the red state
+    await page.waitForTimeout(300);
     await shot(page, `${label}-5-play-typing`);
-    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Escape");
+    await shot(page, `${label}-5b-play-paused`);
+    await page.keyboard.press("Escape");
     await typeCode(page, first.slice(20));
-    await expect(page.getByText("✓ Step 1 done")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Step 1 done" })).toBeVisible();
+    await page.waitForTimeout(400);
     await shot(page, `${label}-6-play-break`);
 
     await page.goto(`/play/?id=${GO_ERRORS.id}`);
@@ -45,9 +51,11 @@ for (const [label, viewport] of [
     await shot(page, `${label}-7-results`);
 
     await page.goto("/stats/");
+    await expect(page.getByRole("heading", { name: "Stats" })).toBeVisible();
     await shot(page, `${label}-8-stats`);
 
     await page.goto("/");
+    await expect(page.getByRole("heading", { name: /Learn code/ })).toBeVisible();
     await shot(page, `${label}-9-home-after`);
   });
 }

@@ -1,0 +1,43 @@
+.hands {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+}
+.svg {
+  width: 100%;
+  max-width: 15rem;
+  height: auto;
+  overflow: visible;
+}
+.palm {
+  fill: var(--raised);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+.finger {
+  fill: color-mix(in srgb, var(--finger) 22%, var(--raised));
+  stroke: color-mix(in srgb, var(--finger) 45%, transparent);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: fill var(--t-fast) var(--ease);
+}
+.on {
+  fill: var(--accent);
+  stroke: var(--accent);
+  animation: dip 200ms var(--ease);
+}
+@keyframes dip {
+  50% {
+    transform: scaleY(0.93);
+  }
+}
+.hint {
+  min-height: 1.4em;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}

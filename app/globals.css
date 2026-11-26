@@ -1,32 +1,154 @@
-@import "tailwindcss";
+/*
+ * code_typer design tokens. Minimal dark, one accent (soft blue), green/red only for right/wrong.
+ * Every component style uses these tokens; no raw colors elsewhere.
+ *
+ * Contrast on --panel: text 14.3:1, muted 5.6:1, accent 7.0:1, good 9.0:1, bad 6.4:1.
+ * --dim (3.4:1) is only for decoration and auto-filled characters, never for text people must read.
+ */
 
 :root {
-  --bg: #0b0d12;
-  --panel: #12151c;
-  --panel-2: #181c25;
-  --border: #242a36;
+  color-scheme: dark;
+
+  /* color */
+  --bg: #0f1115;
+  --panel: #161a21;
+  --raised: #1d222b;
+  --border: #262c37;
+  --border-strong: #343c4a;
   --text: #e6e9ef;
-  --muted: #8b93a7;
-  --dim: #4b5263;
-  --accent: #7c9cff;
-  --accent-soft: rgba(124, 156, 255, 0.14);
-  --good: #4ade80;
-  --bad: #f87171;
-  --bad-soft: rgba(248, 113, 113, 0.18);
-  --caret: #fbbf24;
+  --muted: #8a92a5;
+  --dim: #666e80;
+  --accent: #7aa2ff;
+  --accent-ink: #0f1115;
+  --accent-soft: rgb(122 162 255 / 0.14);
+  --accent-line: rgb(122 162 255 / 0.45);
+  --good: #5ccf8f;
+  --good-soft: rgb(92 207 143 / 0.14);
+  --bad: #f2777a;
+  --bad-soft: rgb(242 119 122 / 0.16);
+  --warn: #e5b567;
+  --warn-soft: rgb(229 181 103 / 0.14);
+  --scrim: rgb(15 17 21 / 0.78);
+
+  /* finger tints for the keyboard guide: same finger, same tint on both hands. Muted on purpose. */
+  --finger-pinky: #9b7a95;
+  --finger-ring: #857da6;
+  --finger-middle: #6f8bab;
+  --finger-index: #6c9a8a;
+  --finger-thumb: #7d8494;
+
+  /* type: 6 steps */
+  --font-sans: var(--font-geist-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.5rem;
+
+  /* space */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+
+  /* shape */
+  --r-sm: 6px;
+  --r-lg: 12px;
+
+  /* motion */
+  --t-fast: 120ms;
+  --t-med: 220ms;
+  --t-slow: 420ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-pop: cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-html,
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
+  margin: 0;
+  min-height: 100vh;
   background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background: var(--accent-soft);
   color: var(--text);
 }
 
-body {
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Thin, quiet scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

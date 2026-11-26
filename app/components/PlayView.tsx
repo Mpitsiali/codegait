@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { parseSnippet } from "../../lib/format";
@@ -9,8 +8,8 @@ import { getBests, recordRun, type SnippetBest } from "../../lib/progress";
 import { decodeShare } from "../../lib/share";
 import type { Snippet } from "../../lib/snippets";
 import PlaySession from "./play/PlaySession";
-import { ShareButton } from "./ui";
-import styles from "./app.module.css";
+import { Button, Icon, Loading, Notice, ShareButton } from "./ui";
+import styles from "./PlayView.module.css";
 
 type State =
   | { status: "loading" }
@@ -73,16 +72,15 @@ function Play({ id, onAdopt }: { id: string | null; onAdopt: (id: string) => voi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (state.status === "loading") return <p className={styles.loading}>Loading shared snippet…</p>;
+  if (state.status === "loading") return <Loading text="Loading shared snippet…" />;
   if (state.status === "error") {
     return (
-      <div className={styles.empty}>
+      <div className={styles.error}>
         <p>{state.message}</p>
-        <p style={{ marginTop: "1rem" }}>
-          <Link href="/" className={styles.btn}>
-            Back to library
-          </Link>
-        </p>
+        <Button href="/" variant="secondary">
+          <Icon.ArrowLeft />
+          Back to library
+        </Button>
       </div>
     );
   }
@@ -101,37 +99,39 @@ function Play({ id, onAdopt }: { id: string | null; onAdopt: (id: string) => voi
 
   return (
     <>
-      {source === "shared" && (
-        <div className={styles.notice}>
-          <span>Someone shared this snippet with you. Save it to keep it and track your best score.</span>
-          <button className={`${styles.btn} ${styles.small} ${styles.primary}`} onClick={saveShared}>
-            Save to my library
-          </button>
-        </div>
-      )}
-      <div className={styles.playBar}>
-        <Link href="/" className={`${styles.btn} ${styles.small}`}>
-          ← Library
-        </Link>
-        <span className={styles.playBarSpacer} />
-        {stats && (
-          <span className={styles.best}>
-            {"★".repeat(stats.bestStars ?? 1)} · Best <b>{stats.bestWpm} wpm</b> · {stats.runs}{" "}
-            {stats.runs === 1 ? "run" : "runs"}
-          </span>
-        )}
+      <div className={styles.bar}>
+        <Button href="/" variant="ghost" size="sm">
+          <Icon.ArrowLeft />
+          Library
+        </Button>
+        <span className={styles.spacer} />
         {source === "saved" && (
-          <Link href={`/new/?id=${snippet.id}`} className={`${styles.btn} ${styles.small}`}>
+          <Button href={`/new/?id=${snippet.id}`} variant="ghost" size="sm">
+            <Icon.Edit />
             Edit
-          </Link>
+          </Button>
         )}
         {source === "example" && (
-          <Link href={`/new/?from=${snippet.id}`} className={`${styles.btn} ${styles.small}`}>
+          <Button href={`/new/?from=${snippet.id}`} variant="ghost" size="sm">
+            <Icon.Edit />
             Edit a copy
-          </Link>
+          </Button>
         )}
-        <ShareButton markdown={markdown} className={styles.small} />
+        <ShareButton markdown={markdown} />
       </div>
+      {source === "shared" && (
+        <div className={styles.notice}>
+          <Notice
+            action={
+              <Button variant="primary" size="sm" onClick={saveShared}>
+                Save to my library
+              </Button>
+            }
+          >
+            Someone shared this snippet with you. Save it to keep it and track your best score.
+          </Notice>
+        </div>
+      )}
       <PlaySession
         snippet={snippet}
         best={stats}

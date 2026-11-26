@@ -7,8 +7,8 @@ import { parseSnippet, toMarkdown } from "../../lib/format";
 import { deleteEntry, listEntries } from "../../lib/library";
 import { getBests, type SnippetBest } from "../../lib/progress";
 import { snippetTarget, type Snippet } from "../../lib/snippets";
-import { CopyButton, shareUrl } from "./ui";
-import styles from "./app.module.css";
+import { Button, Icon, SectionHead, ShareButton, Stars } from "./ui";
+import styles from "./LibraryView.module.css";
 
 interface Item {
   id: string;
@@ -31,132 +31,122 @@ function minutes(s: Snippet): string {
 
 export default function LibraryView() {
   const [items, setItems] = useState(loadItems);
-  const [stats, setStats] = useState(getBests);
+  const [bests, setBests] = useState(getBests);
 
   function remove(item: Item) {
     if (!window.confirm(`Delete "${item.snippet?.title ?? "this snippet"}"? This can't be undone.`)) return;
     deleteEntry(item.id);
     setItems(loadItems());
-    setStats(getBests());
+    setBests(getBests());
   }
 
   return (
     <>
-      <section className={styles.hero}>
-        <h1 className={styles.heroTitle}>Learn code by typing it.</h1>
-        <p className={styles.heroSub}>
-          Pick a snippet below and type it one step at a time. Each step explains what the code does.
-        </p>
+      <section className={styles.intro}>
+        <h1 className={styles.title}>Learn code by typing it.</h1>
+        <p className={styles.sub}>Pick a snippet and type it one step at a time. Each step explains what the code does.</p>
       </section>
 
       {items.length > 0 && (
         <section className={styles.section}>
-          <div className={styles.sectionHead}>
-            <h2 className={styles.sectionTitle}>Your code</h2>
-            <Link href="/new/" className={`${styles.btn} ${styles.small}`}>
-              + Add code
-            </Link>
-          </div>
-          <div className={styles.cards}>
+          <SectionHead title="Your snippets" note={items.length} />
+          <ul className={styles.list}>
             {items.map((item) => (
-              <Card key={item.id} id={item.id} snippet={item.snippet} stats={stats[item.id]}>
-                <Link href={`/new/?id=${item.id}`} className={styles.footLink}>
-                  Edit
-                </Link>
-                <ShareLink markdown={item.markdown} />
-                <button className={`${styles.footLink} ${styles.footDanger}`} onClick={() => remove(item)}>
-                  Delete
-                </button>
-              </Card>
+              <Row key={item.id} id={item.id} snippet={item.snippet} best={bests[item.id]}>
+                <Button href={`/new/?id=${item.id}`} variant="ghost" size="sm" iconOnly aria-label="Edit" title="Edit">
+                  <Icon.Edit />
+                </Button>
+                <ShareButton markdown={item.markdown} iconOnly />
+                <Button variant="danger" size="sm" iconOnly aria-label="Delete" title="Delete" onClick={() => remove(item)}>
+                  <Icon.Trash />
+                </Button>
+              </Row>
             ))}
-          </div>
+          </ul>
         </section>
       )}
 
       <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <h2 className={styles.sectionTitle}>{items.length ? "Examples" : "Start with an example"}</h2>
-        </div>
-        <div className={styles.cards}>
+        <SectionHead title={items.length ? "Examples" : "Start with an example"} />
+        <ul className={styles.list}>
           {examples.map((ex) => (
-            <Card key={ex.id} id={ex.id} snippet={ex} stats={stats[ex.id]}>
-              <Link href={`/new/?from=${ex.id}`} className={styles.footLink}>
-                Edit a copy
-              </Link>
-              <ShareLink markdown={toMarkdown(ex)} />
-            </Card>
+            <Row key={ex.id} id={ex.id} snippet={ex} best={bests[ex.id]}>
+              <Button href={`/new/?from=${ex.id}`} variant="ghost" size="sm" iconOnly aria-label="Edit a copy" title="Edit a copy">
+                <Icon.Edit />
+              </Button>
+              <ShareButton markdown={toMarkdown(ex)} iconOnly />
+            </Row>
           ))}
-          {items.length === 0 && (
-            <Link href="/new/" className={`${styles.card} ${styles.addCard}`}>
-              <span className={styles.addIcon}>+</span>
-              <span className={styles.cardTitle}>Add your own code</span>
-              <span className={styles.cardMeta}>
-                Paste any code. Optionally let an AI add step-by-step explanations first.
+          <li>
+            <Link href="/new/" className={styles.addRow}>
+              <span className={styles.addIcon}>
+                <Icon.Plus />
+              </span>
+              <span>
+                <span className={styles.addTitle}>Add your own code</span>
+                <span className={styles.meta}>Paste any code. An AI can split it into explained steps first.</span>
               </span>
             </Link>
-          )}
-        </div>
+          </li>
+        </ul>
       </section>
     </>
   );
 }
 
-function ShareLink({ markdown }: { markdown: string }) {
-  return <CopyButton label="Share link" doneLabel="Link copied ✓" getText={() => shareUrl(markdown)} className={styles.footLink} plain />;
-}
-
-function Card({
+function Row({
   id,
   snippet,
-  stats,
+  best,
   children,
 }: {
   id: string;
   snippet: Snippet | null;
-  stats?: SnippetBest;
-  /** Secondary actions in the card footer. */
+  best?: SnippetBest;
+  /** Small actions (edit, share, delete). */
   children: React.ReactNode;
 }) {
   if (!snippet) {
     return (
-      <div className={styles.card}>
-        <div className={styles.cardBody}>
-          <div className={styles.cardTitle}>This snippet has errors</div>
-          <div className={styles.cardMeta}>Click Edit to fix it.</div>
+      <li className={styles.row}>
+        <div className={styles.main}>
+          <span className={styles.rowTitle}>This snippet has errors</span>
+          <span className={styles.meta}>Edit it to fix them.</span>
         </div>
-        <div className={styles.cardFoot}>{children}</div>
-      </div>
+        <div className={styles.actions}>{children}</div>
+      </li>
     );
   }
   const steps = snippet.blocks.length;
+  const href = `/play/?id=${id}`;
   return (
-    <div className={styles.card}>
-      <Link href={`/play/?id=${id}`} className={styles.cardBody}>
-        <div className={styles.tags}>
-          <span className={`${styles.tag} ${styles.tagLang}`}>{snippet.language}</span>
-          {snippet.concept && <span className={styles.tag}>{snippet.concept}</span>}
-        </div>
-        <div className={styles.cardTitle}>{snippet.title}</div>
-        <div className={styles.cardMeta}>
+    <li className={styles.row}>
+      <Link href={href} className={styles.main}>
+        <span className={styles.lang}>{snippet.language}</span>
+        <span className={styles.rowTitle}>{snippet.title}</span>
+        <span className={styles.meta}>
           {steps} {steps === 1 ? "step" : "steps"} · {minutes(snippet)}
-          {snippet.quiz ? " · quiz at the end" : ""}
-        </div>
-        <div className={styles.cardStats}>
-          {stats ? (
-            <>
-              <span className={styles.cardStars}>
-                {"★".repeat(stats.bestStars ?? 1)}
-                <span>{"★".repeat(3 - (stats.bestStars ?? 1))}</span>
-              </span>
-              Best <b>{stats.bestWpm} wpm</b>, <b>{stats.bestAccuracy}%</b>
-            </>
-          ) : (
-            "Not practiced yet"
-          )}
-        </div>
-        <span className={styles.cardCta}>{stats ? "Practice again →" : "Start →"}</span>
+          {snippet.quiz ? " · quiz" : ""}
+        </span>
       </Link>
-      <div className={styles.cardFoot}>{children}</div>
-    </div>
+      <div className={styles.best}>
+        {best ? (
+          <>
+            <Stars n={best.bestStars ?? 1} size={13} />
+            <span>
+              {best.bestWpm} wpm · {best.bestAccuracy}%
+              {best.bestScore !== undefined && <> · {best.bestScore.toLocaleString()}</>}
+            </span>
+          </>
+        ) : (
+          <span className={styles.new}>Not practiced yet</span>
+        )}
+      </div>
+      <div className={styles.actions}>{children}</div>
+      <Button href={href} variant={best ? "secondary" : "primary"} size="sm" className={styles.start}>
+        {best ? "Practice" : "Start"}
+        <Icon.ArrowRight />
+      </Button>
+    </li>
   );
 }

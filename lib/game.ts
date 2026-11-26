@@ -137,6 +137,13 @@ export function keyLatency(log: readonly KeyEvent[], minHits = 2): KeyTiming[] {
 
 export type PlayMode = "rounds" | "sprint" | "full";
 
+/** The one name for each mode, used everywhere in the UI. */
+export const MODE_NAMES: Record<PlayMode, string> = {
+  rounds: "Step by step",
+  sprint: "Timed",
+  full: "All at once",
+};
+
 export interface AchievementContext {
   run: {
     wpm: number;
@@ -172,7 +179,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "combo-50", title: "In the zone", desc: "50 correct keys in a row.", check: (c) => c.run.maxStreak >= 50 },
   { id: "combo-150", title: "Unbreakable", desc: "150 correct keys in a row.", check: (c) => c.run.maxStreak >= 150 },
   { id: "three-stars", title: "Gold standard", desc: "Earn 3 stars on a run.", check: (c) => c.run.stars >= 3 },
-  { id: "sprinter", title: "Sprinter", desc: "Finish a timed sprint.", check: (c) => c.run.mode === "sprint" },
+  { id: "sprinter", title: "Against the clock", desc: "Finish a run in Timed mode.", check: (c) => c.run.mode === "sprint" },
   { id: "polyglot", title: "Polyglot", desc: "Practice 2 different languages.", check: (c) => c.languages >= 2 },
   { id: "streak-3", title: "Habit forming", desc: "Practice 3 days in a row.", check: (c) => c.dayStreak >= 3 },
   { id: "streak-7", title: "Week strong", desc: "Practice 7 days in a row.", check: (c) => c.dayStreak >= 7 },

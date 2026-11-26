@@ -1,0 +1,16 @@
+.shell {
+  max-width: 64rem;
+  margin: 0 auto;
+  padding-inline: max(var(--s-5), env(safe-area-inset-left, 0px)) max(var(--s-5), env(safe-area-inset-right, 0px));
+  padding-bottom: var(--s-8);
+}
+
+.main {
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  .shell {
+    padding-inline: max(var(--s-4), env(safe-area-inset-left, 0px)) max(var(--s-4), env(safe-area-inset-right, 0px));
+  }
+}

@@ -1,0 +1,78 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  height: 3.75rem;
+  margin-bottom: var(--s-6);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  letter-spacing: -0.02em;
+}
+.brandMark {
+  color: var(--accent);
+  animation: blink 1.2s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.nav {
+  display: flex;
+  gap: var(--s-1);
+}
+.navLink {
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.navLink:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+.navLink[aria-current="page"] {
+  color: var(--text);
+}
+
+.right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+/* Day streak badge (HeaderBadge). */
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 2rem;
+  padding: 0 var(--s-3);
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--warn);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.streak:hover {
+  border-color: var(--border-strong);
+  background: var(--raised);
+}
+
+@media (max-width: 560px) {
+  .header {
+    gap: var(--s-3);
+  }
+  .brand {
+    display: none;
+  }
+}

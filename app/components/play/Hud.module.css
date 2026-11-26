@@ -1,0 +1,71 @@
+.hud {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-6);
+  padding: 0 var(--s-1);
+}
+
+.stat,
+.score {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stat:last-child {
+  margin-left: auto;
+  align-items: flex-end;
+}
+
+.value {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.warn {
+  color: var(--bad);
+}
+.label {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.scoreTop {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.combo {
+  padding: 0 var(--s-2);
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.comboOn {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent);
+  animation: comboPop var(--t-slow) var(--ease-pop);
+}
+@keyframes comboPop {
+  from {
+    transform: scale(1.6);
+  }
+}
+.comboTrack {
+  width: 100%;
+  min-width: 7rem;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.comboFill {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform var(--t-fast) var(--ease);
+}

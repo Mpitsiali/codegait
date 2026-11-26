@@ -28,7 +28,7 @@ export async function playAllSteps(page: Page, snippet: typeof PY) {
   for (let i = 0; i < n; i++) {
     await typeCode(page, snippet.blocks[i].code);
     if (i < n - 1) {
-      await expect(page.getByText(`✓ Step ${i + 1} done`)).toBeVisible();
+      await expect(page.getByRole("heading", { name: `Step ${i + 1} done` })).toBeVisible();
       await page.keyboard.press("Enter");
       await expect(page.getByText(new RegExp(`Step ${i + 2} of ${n}: type the code`))).toBeVisible();
     }

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { isAuto, type EngineState } from "../../../lib/engine";
-import t from "../typing.module.css";
-import styles from "./play.module.css";
+import { cx } from "../ui";
+import styles from "./CodePane.module.css";
 
 /** Split target into lines, keeping each char's absolute index. The "\n" belongs to the line it ends. */
 function toLines(target: string): { start: number; text: string }[] {
@@ -56,7 +56,7 @@ export default function CodePane({
   function cell(i: number, content: ReactNode) {
     if (i === cursor && live) {
       return (
-        <span key={`caret-${i}-${nudge}`} data-caret="" className={`${t.current} ${nudge ? styles.nudge : ""}`}>
+        <span key={`caret-${i}-${nudge}`} data-caret="" className={cx(styles.caret, nudge > 0 && styles.nudge)}>
           {content}
         </span>
       );
@@ -64,32 +64,32 @@ export default function CodePane({
     const ch = target[i];
     const auto = isAuto(target, i) && ch !== " " && ch !== "\t";
     return (
-      <span key={i} className={auto ? styles.autoChar : i < cursor ? t.correct : t.pending}>
+      <span key={i} className={auto ? styles.auto : i < cursor ? styles.typed : undefined}>
         {content}
       </span>
     );
   }
 
   return (
-    <div className={`${t.editor} ${styles.editorFrame} ${live ? t.editorFocused : ""}`}>
-      <div className={t.editorBar}>{header}</div>
-      <div ref={boxRef} className={`${t.code} ${styles.code}`} aria-label="Code to type">
+    <div className={cx(styles.frame, live && styles.live)}>
+      <div className={styles.bar}>{header}</div>
+      <div ref={boxRef} className={styles.code} aria-label="Code to type">
         {prevLines.map((text, i) => (
-          <div key={`p${i}`} className={`${t.line} ${styles.doneLine}`}>
-            <span className={t.gutter}>{i + 1}</span>
-            <span className={t.text}>{text || " "}</span>
+          <div key={`p${i}`} className={cx(styles.line, styles.doneLine)}>
+            <span className={styles.gutter}>{i + 1}</span>
+            <span className={styles.text}>{text || " "}</span>
           </div>
         ))}
         {lines.map((line, li) => {
           const end = line.start + line.text.length; // index of this line's "\n"
           const onLine = cursor >= line.start && cursor <= end;
           return (
-            <div key={li} className={`${t.line} ${onLine && live ? t.lineActive : ""}`}>
-              <span className={t.gutter}>{prevLines.length + li + 1}</span>
-              <span className={t.text}>
+            <div key={li} className={cx(styles.line, onLine && live && styles.lineActive)}>
+              <span className={styles.gutter}>{prevLines.length + li + 1}</span>
+              <span className={styles.text}>
                 {line.text.split("").map((ch, ci) => cell(line.start + ci, ch))}
                 {end < target.length &&
-                  cell(end, end === cursor && live ? <span className={t.enterGlyph}>↵</span> : " ")}
+                  cell(end, end === cursor && live ? <span className={styles.enter}>↵</span> : " ")}
               </span>
             </div>
           );

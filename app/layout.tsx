@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
-import { HeaderBadge } from "./components/client";
-import styles from "./components/app.module.css";
+import SiteHeader from "./components/SiteHeader";
+import styles from "./layout.module.css";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,25 +21,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body>
         <div className={styles.shell}>
-          <header className={styles.header}>
-            <Link href="/" className={styles.brand}>
-              code<span>_</span>typer
-            </Link>
-            <Link href="/" className={styles.navLink}>
-              Library
-            </Link>
-            <Link href="/stats/" className={styles.navLink}>
-              Stats
-            </Link>
-            <HeaderBadge />
-            <Link href="/new/" className={`${styles.btn} ${styles.small} ${styles.primary}`}>
-              + Add code
-            </Link>
-          </header>
-          <main>{children}</main>
+          <SiteHeader />
+          <main className={styles.main}>{children}</main>
         </div>
       </body>
     </html>
