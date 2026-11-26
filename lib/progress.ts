@@ -1,28 +1,21 @@
 /**
- * Progress kept in this browser: run history, per-snippet bests, XP, achievements,
- * practice days and lifetime per-key totals. Same try/catch storage pattern as library.ts.
+ * Progress kept in this browser: run history, per-snippet bests, achievements,
+ * practice days (for the day streak) and lifetime per-key totals.
  */
 
 import type { KeyEvent } from "./engine.ts";
-import {
-  ACHIEVEMENTS,
-  dayKey,
-  dayStreak,
-  keyLatency,
-  levelFor,
-  xpForRun,
-  type Achievement,
-  type Level,
-  type PlayMode,
-} from "./game.ts";
+import { ACHIEVEMENTS, dayKey, dayStreak, keyLatency, type Achievement, type PlayMode } from "./game.ts";
+import { arrayOf, isObject, num, readJSON, recordOf, str, writeJSON } from "./storage.ts";
 
 const RUNS_KEY = "codetyper.runs.v1";
 const BESTS_KEY = "codetyper.stats.v1"; // name kept so earlier bests still load
 const PROFILE_KEY = "codetyper.profile.v1";
 const MAX_RUNS = 500;
 
-/** Fired on window after every recorded run, so always-mounted UI (header badge) can refresh. */
+/** Fired on window after every recorded run, so always-mounted UI (header streak) can refresh. */
 export const PROGRESS_EVENT = "codetyper:progress";
+
+const MODES: PlayMode[] = ["rounds", "sprint", "full"];
 
 export interface RunRecord {
   snippetId: string;
@@ -57,7 +50,6 @@ export interface KeyTotals {
 }
 
 export interface Profile {
-  xp: number;
   /** Achievement id -> unlocked at (ms). */
   achievements: Record<string, number>;
   /** Practice days, "YYYY-MM-DD". */
@@ -66,60 +58,75 @@ export interface Profile {
   keys: Record<string, KeyTotals>;
 }
 
-const EMPTY_PROFILE: Profile = { xp: 0, achievements: {}, days: [], languages: [], keys: {} };
+// ---------- sanitizers (saved data may be corrupt or from an older version) ----------
 
-function read<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    // Always a fresh object: callers mutate the result, never the shared fallback.
-    return { ...fallback, ...(raw ? (JSON.parse(raw) as T) : {}) };
-  } catch {
-    return { ...fallback };
-  }
+function sanitizeRun(v: unknown): RunRecord | null {
+  if (!isObject(v) || typeof v.snippetId !== "string") return null;
+  return {
+    snippetId: v.snippetId,
+    title: str(v.title, "Untitled snippet"),
+    language: str(v.language, "Plain text"),
+    mode: MODES.includes(v.mode as PlayMode) ? (v.mode as PlayMode) : "full",
+    wpm: num(v.wpm),
+    accuracy: num(v.accuracy),
+    score: num(v.score),
+    stars: num(v.stars, 1),
+    chars: num(v.chars),
+    durationMs: num(v.durationMs),
+    maxStreak: num(v.maxStreak),
+    at: num(v.at),
+  };
 }
 
-function readArray<T>(key: string): T[] {
-  try {
-    const raw = localStorage.getItem(key);
-    const v = raw ? JSON.parse(raw) : [];
-    return Array.isArray(v) ? v : [];
-  } catch {
-    return [];
-  }
+function sanitizeBest(v: unknown): SnippetBest | null {
+  if (!isObject(v)) return null;
+  return {
+    runs: num(v.runs),
+    bestWpm: num(v.bestWpm),
+    bestAccuracy: num(v.bestAccuracy),
+    ...(typeof v.bestScore === "number" ? { bestScore: v.bestScore } : {}),
+    ...(typeof v.bestStars === "number" ? { bestStars: v.bestStars } : {}),
+    lastAt: num(v.lastAt),
+  };
 }
 
-function write(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* storage blocked or full: progress just isn't saved */
-  }
+function sanitizeProfile(v: unknown): Profile | null {
+  if (!isObject(v)) return null;
+  const strings = (x: unknown) => arrayOf(x, (s) => (typeof s === "string" ? s : null)) ?? [];
+  return {
+    achievements: recordOf(v.achievements, (x) => (typeof x === "number" ? x : null)) ?? {},
+    days: strings(v.days),
+    languages: strings(v.languages),
+    keys:
+      recordOf(v.keys, (k) =>
+        isObject(k) ? { hits: num(k.hits), misses: num(k.misses), ms: num(k.ms), timed: num(k.timed) } : null,
+      ) ?? {},
+  };
 }
 
-export const getBests = (): Record<string, SnippetBest> => read<Record<string, SnippetBest>>(BESTS_KEY, {});
-export const getRuns = (): RunRecord[] => readArray<RunRecord>(RUNS_KEY);
-export const getProfile = (): Profile => read<Profile>(PROFILE_KEY, EMPTY_PROFILE);
+const emptyProfile = (): Profile => ({ achievements: {}, days: [], languages: [], keys: {} });
+
+export const getRuns = (): RunRecord[] => readJSON(RUNS_KEY, [], (v) => arrayOf(v, sanitizeRun));
+export const getBests = (): Record<string, SnippetBest> => readJSON(BESTS_KEY, {}, (v) => recordOf(v, sanitizeBest));
+export const getProfile = (): Profile => readJSON(PROFILE_KEY, emptyProfile(), sanitizeProfile);
 
 export function removeSnippetProgress(id: string): void {
   const bests = getBests();
   delete bests[id];
-  write(BESTS_KEY, bests);
+  writeJSON(BESTS_KEY, bests);
 }
 
 export interface RunInput extends Omit<RunRecord, "at"> {
   log: readonly KeyEvent[];
-  /** False for shared snippets that aren't saved: XP counts, but no per-snippet best. */
+  /** False for shared snippets that aren't saved: no per-snippet best, no "first clear". */
   trackBest: boolean;
 }
 
 export interface RunOutcome {
-  xpGained: number;
-  before: Level;
-  after: Level;
-  /** Best before this run (undefined on a first run). */
+  /** Best before this run (undefined on a first run or when not tracked). */
   previous?: SnippetBest;
+  tracked: boolean;
   newBestScore: boolean;
-  newBestWpm: boolean;
   unlocked: Achievement[];
   dayStreak: number;
 }
@@ -131,16 +138,13 @@ export function recordRun(input: RunInput, now = new Date()): RunOutcome {
   // history
   const runs = getRuns();
   runs.push({ ...run, at });
-  write(RUNS_KEY, runs.slice(-MAX_RUNS));
+  writeJSON(RUNS_KEY, runs.slice(-MAX_RUNS));
 
   // per-snippet best
   const bests = getBests();
-  const previous = bests[run.snippetId];
-  let newBestScore = false;
-  let newBestWpm = false;
+  const previous = trackBest ? bests[run.snippetId] : undefined;
+  const newBestScore = trackBest && (!previous || run.score > (previous.bestScore ?? 0));
   if (trackBest) {
-    newBestScore = !previous || run.score > (previous.bestScore ?? 0);
-    newBestWpm = !previous || Math.round(run.wpm) > previous.bestWpm;
     bests[run.snippetId] = {
       runs: (previous?.runs ?? 0) + 1,
       bestWpm: Math.max(previous?.bestWpm ?? 0, Math.round(run.wpm)),
@@ -149,14 +153,11 @@ export function recordRun(input: RunInput, now = new Date()): RunOutcome {
       bestStars: Math.max(previous?.bestStars ?? 0, run.stars),
       lastAt: at,
     };
-    write(BESTS_KEY, bests);
+    writeJSON(BESTS_KEY, bests);
   }
 
   // profile
   const profile = getProfile();
-  const before = levelFor(profile.xp);
-  const xpGained = xpForRun(run.score);
-  profile.xp += xpGained;
   const today = dayKey(now);
   if (!profile.days.includes(today)) profile.days = [...profile.days, today].slice(-400);
   if (!profile.languages.includes(run.language)) profile.languages = [...profile.languages, run.language];
@@ -190,17 +191,8 @@ export function recordRun(input: RunInput, now = new Date()): RunOutcome {
   };
   const unlocked = ACHIEVEMENTS.filter((a) => !profile.achievements[a.id] && a.check(ctx));
   for (const a of unlocked) profile.achievements = { ...profile.achievements, [a.id]: at };
-  write(PROFILE_KEY, profile);
+  writeJSON(PROFILE_KEY, profile);
   if (typeof window !== "undefined") window.dispatchEvent(new Event(PROGRESS_EVENT));
 
-  return {
-    xpGained,
-    before,
-    after: levelFor(profile.xp),
-    previous,
-    newBestScore,
-    newBestWpm,
-    unlocked,
-    dayStreak: streak,
-  };
+  return { previous, tracked: trackBest, newBestScore, unlocked, dayStreak: streak };
 }

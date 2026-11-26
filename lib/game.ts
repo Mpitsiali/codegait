@@ -1,5 +1,5 @@
 /**
- * Game rules: score, combo multiplier, stars, XP/levels, streaks, achievements.
+ * Game rules: score, combo multiplier, stars, streaks, achievements.
  * Pure functions over the engine's key log. Tune the constants here.
  */
 
@@ -64,31 +64,6 @@ export function stars(wpm: number, accuracy: number): 1 | 2 | 3 {
   return n as 1 | 2 | 3;
 }
 
-// ---------- XP + levels ----------
-
-export const xpForRun = (points: number) => Math.max(1, Math.round(points / 10));
-
-/** XP needed to go from level n to n+1. */
-export const xpToNext = (level: number) => Math.round(100 * level ** 1.5);
-
-export interface Level {
-  level: number;
-  /** XP earned inside the current level. */
-  into: number;
-  /** XP the current level needs in total. */
-  needed: number;
-}
-
-export function levelFor(xp: number): Level {
-  let level = 1;
-  let rest = Math.max(0, xp);
-  while (rest >= xpToNext(level)) {
-    rest -= xpToNext(level);
-    level++;
-  }
-  return { level, into: rest, needed: xpToNext(level) };
-}
-
 // ---------- daily streak ----------
 
 /** Local calendar day, "YYYY-MM-DD". */
@@ -112,18 +87,27 @@ export function dayStreak(days: readonly string[], today: Date): number {
 
 // ---------- metrics ----------
 
-/** WPM per time bucket, for the sparkline. Counts correct keys only. */
+/** Pauses longer than this (thinking, reading, breaks between steps, the pause menu) are not counted. */
+const MAX_GAP_MS = 2000;
+
+/**
+ * WPM per bucket of active typing time, for the sparkline. Counts correct keys only.
+ * Gaps over 2 s are cut out, so breaks between steps and pauses don't show as slow patches.
+ */
 export function wpmSeries(log: readonly KeyEvent[], bucketMs = 5000): number[] {
   if (log.length === 0) return [];
-  const t0 = log[0].t;
-  const buckets = Math.max(1, Math.ceil((log[log.length - 1].t - t0 + 1) / bucketMs));
+  const active: number[] = [0];
+  for (let i = 1; i < log.length; i++) {
+    const dt = log[i].t - log[i - 1].t;
+    active.push(active[i - 1] + (dt > MAX_GAP_MS ? 0 : Math.max(0, dt)));
+  }
+  const buckets = Math.max(1, Math.ceil((active[active.length - 1] + 1) / bucketMs));
   const counts = new Array<number>(buckets).fill(0);
-  for (const e of log) if (e.ok) counts[Math.min(buckets - 1, Math.floor((e.t - t0) / bucketMs))]++;
+  log.forEach((e, i) => {
+    if (e.ok) counts[Math.min(buckets - 1, Math.floor(active[i] / bucketMs))]++;
+  });
   return counts.map((c) => c / 5 / (bucketMs / 60000));
 }
-
-/** Pauses longer than this (thinking, reading) are not counted as key latency. */
-const MAX_GAP_MS = 2000;
 
 export interface KeyTiming {
   key: string;

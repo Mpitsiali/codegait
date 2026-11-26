@@ -35,10 +35,12 @@ function withKeys(text: string): ReactNode {
 export default function PlaySession({
   snippet,
   best,
+  nextHref,
   onFinish,
 }: {
   snippet: Snippet;
   best?: SnippetBest;
+  nextHref: string;
   /** Records the run; the returned outcome (new best, achievements) shows on the results screen. */
   onFinish: (summary: RunSummary) => RunOutcome | undefined;
 }) {
@@ -278,6 +280,7 @@ export default function PlaySession({
           summary={summarize(state)}
           outcome={outcome}
           quiz={snippet.quiz}
+          nextHref={nextHref}
           onRetry={start}
           onChangeMode={() => {
             setShowOptions(true);

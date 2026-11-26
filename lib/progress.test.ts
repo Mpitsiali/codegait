@@ -36,12 +36,10 @@ const run = (over: Partial<RunInput> = {}): RunInput => ({
   ...over,
 });
 
-test("first run: new best, XP, first-run achievement, day counted", () => {
+test("first run: new best, first-run achievement, day counted", () => {
   const out = recordRun(run(), new Date(2026, 10, 26));
   assert.equal(out.newBestScore, true);
   assert.equal(out.previous, undefined);
-  assert.equal(out.xpGained, 120);
-  assert.equal(out.after.level, 2);
   assert.ok(out.unlocked.some((a) => a.id === "first-run"));
   assert.ok(out.unlocked.some((a) => a.id === "wpm-40"));
   assert.equal(out.dayStreak, 1);
@@ -62,9 +60,9 @@ test("second run: no repeat achievements, best only when beaten", () => {
   assert.equal(getBests().s1.runs, 2);
 });
 
-test("shared snippets give XP but no per-snippet best", () => {
+test("shared snippets: history and profile, but no per-snippet best", () => {
   const out = recordRun(run({ snippetId: "shared", trackBest: false }));
   assert.equal(out.newBestScore, false);
   assert.equal(getBests().shared, undefined);
-  assert.ok(getProfile().xp > 0);
+  assert.ok(getProfile().days.length > 0);
 });

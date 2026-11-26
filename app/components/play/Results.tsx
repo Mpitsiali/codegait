@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { keyLatency, wpmSeries, type PlayMode } from "../../../lib/game";
-import { keyFor } from "../../../lib/keyboard";
+import { keyFor, keyName } from "../../../lib/keyboard";
 import type { RunOutcome } from "../../../lib/progress";
 import { topMissed, type Combined } from "../../../lib/session";
 import type { QuizData } from "../../../lib/snippets";
@@ -17,8 +17,6 @@ export interface RunSummary {
   score: number;
   stars: 1 | 2 | 3;
 }
-
-export const keyName = (k: string) => (k === "\n" ? "Enter" : k === " " ? "Space" : k === "\t" ? "Tab" : k);
 
 const TITLES: Record<PlayMode, string> = { rounds: "All steps done!", sprint: "Time's up!", full: "Done!" };
 
@@ -61,21 +59,23 @@ export default function Results({
   summary,
   outcome,
   quiz,
+  nextHref,
   onRetry,
   onChangeMode,
 }: {
   summary: RunSummary;
   outcome?: RunOutcome;
   quiz?: QuizData;
+  /** Where "Next snippet" goes (the library when there is no next one). */
+  nextHref: string;
   onRetry: () => void;
   onChangeMode: () => void;
 }) {
   const c = summary.combined;
   const shown = useCountUp(summary.score);
-  const xpFill = outcome ? (outcome.after.into / outcome.after.needed) * 100 : 0;
-  const levelUp = outcome && outcome.after.level > outcome.before.level;
-  const firstClear = outcome && !outcome.previous;
-  const newBest = outcome && outcome.previous && outcome.newBestScore;
+  // Bests only exist for saved snippets: no "first clear" or "new best" on a shared link.
+  const firstClear = !!outcome?.tracked && !outcome.previous;
+  const newBest = !!outcome?.tracked && !!outcome.previous && outcome.newBestScore;
   const series = wpmSeries(c.log, 3000);
   const slow = keyLatency(c.log).slice(0, 5);
   const missed = topMissed(c);
@@ -93,7 +93,7 @@ export default function Results({
 
   return (
     <section className={styles.results}>
-      {(newBest || firstClear) && <Confetti />}
+      {newBest && <Confetti />}
       <div className={styles.resultsTop}>
         <div className={styles.stars} aria-label={`${summary.stars} of 3 stars`}>
           {[1, 2, 3].map((n) => (
@@ -108,51 +108,34 @@ export default function Results({
         </div>
         <h2 className={styles.resultsTitle}>{TITLES[summary.mode]}</h2>
         {newBest && <div className={styles.badgeBest}>New best!</div>}
-        {firstClear && <div className={styles.badgeBest}>First clear!</div>}
-        <div className={styles.bigScore}>{shown.toLocaleString()}</div>
-        {outcome?.previous?.bestScore !== undefined && !newBest && (
-          <div className={styles.muted}>Best: {outcome.previous.bestScore.toLocaleString()}</div>
-        )}
+        {firstClear && <div className={styles.badgeBest}>First clear</div>}
       </div>
 
       <div className={styles.resultStats}>
         <Stat v={Math.round(c.wpm)} l="wpm" />
         <Stat v={`${Math.round(c.accuracy)}%`} l="accuracy" />
-        <Stat v={c.maxStreak} l="best combo" />
-        <Stat v={`${(c.ms / 1000).toFixed(1)}s`} l="typing time" />
-        <Stat v={c.correct} l="characters" />
+        <Stat v={shown.toLocaleString()} l="score" />
       </div>
+      {outcome?.previous && !newBest && (
+        <div className={styles.muted}>
+          Your best: {outcome.previous.bestWpm} wpm · {outcome.previous.bestAccuracy}% ·{" "}
+          {(outcome.previous.bestScore ?? 0).toLocaleString()}
+        </div>
+      )}
 
       <div className={styles.resultActions}>
         <button className={`${styles.btn} ${styles.btnPrimary}`} onClick={onRetry}>
-          ↺ Play again <kbd>Esc</kbd>
+          Play again
         </button>
         <button className={styles.btn} onClick={onChangeMode}>
           Change mode
         </button>
-        <Link href="/" className={styles.btn}>
-          Pick another snippet
+        <Link href={nextHref} className={styles.btn}>
+          Next snippet
         </Link>
       </div>
 
-      {outcome && (
-        <div className={styles.xpBlock}>
-          <div className={styles.xpHead}>
-            <span>
-              Level <b>{outcome.after.level}</b>
-              {levelUp && <span className={styles.levelUp}>Level up!</span>}
-            </span>
-            <span className={styles.xpGain}>+{outcome.xpGained} XP</span>
-          </div>
-          <div className={styles.xpTrack}>
-            <div className={styles.xpFill} style={{ width: `${xpFill}%` }} />
-          </div>
-          <div className={styles.muted}>
-            {outcome.after.into} / {outcome.after.needed} XP to level {outcome.after.level + 1}
-            {outcome.dayStreak > 0 && ` · 🔥 ${outcome.dayStreak}-day streak`}
-          </div>
-        </div>
-      )}
+      {quiz && <Quiz quiz={quiz} />}
 
       {outcome && outcome.unlocked.length > 0 && (
         <div className={styles.unlocks}>
@@ -168,11 +151,15 @@ export default function Results({
         </div>
       )}
 
-      {quiz && <Quiz quiz={quiz} />}
-
       <details className={styles.details}>
         <summary>Typing details: speed over time, slow keys, misses</summary>
         <div className={styles.detailsBody}>
+          <div className={styles.resultStats}>
+            <Stat v={c.maxStreak} l="best combo" />
+            <Stat v={`${(c.ms / 1000).toFixed(1)}s`} l="typing time" />
+            <Stat v={c.correct} l="characters" />
+            {outcome && outcome.dayStreak > 0 && <Stat v={outcome.dayStreak} l="day streak" />}
+          </div>
       <div className={styles.metrics}>
         <div className={styles.metricCard}>
           <div className={styles.metricTitle}>Speed over time</div>

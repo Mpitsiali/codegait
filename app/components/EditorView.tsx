@@ -19,19 +19,25 @@ export default function EditorView() {
 
 function Editor({ id, from }: { id: string | null; from: string | null }) {
   const router = useRouter();
+  // The unsaved draft belongs to a fresh "Add code" page only. Editing a snippet or a copy of an
+  // example never reads or overwrites it.
+  const useDraft = !id && !from;
   const [{ editId, initial }] = useState(() => {
     const entry = id ? getEntry(id) : undefined;
     if (entry) return { editId: entry.id, initial: entry.markdown };
-    return { editId: null, initial: (from && markdownFor(from)) || loadDraft() };
+    if (from) return { editId: null, initial: markdownFor(from) ?? "" };
+    return { editId: null, initial: useDraft ? loadDraft() : "" };
   });
   const [text, setText] = useState(initial);
+  const [title, setTitle] = useState("");
   const [saveError, setSaveError] = useState("");
   const result = useMemo(() => parseSnippet(text), [text]);
   const empty = !text.trim();
+  const needsTitle = result.ok && result.plain;
 
   function update(next: string) {
     setText(next);
-    if (!editId) saveDraft(next);
+    if (useDraft) saveDraft(next);
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
@@ -45,13 +51,18 @@ function Editor({ id, from }: { id: string | null; from: string | null }) {
   }
 
   function save() {
-    const id = saveEntry(text, editId ?? undefined);
-    if (!id) {
+    if (!result.ok) return;
+    // Plain code has no title of its own: store it in the snippet format with the title typed here.
+    const markdown = result.plain
+      ? toMarkdown({ ...result.snippet, title: title.trim() || "Untitled snippet" })
+      : text;
+    const savedId = saveEntry(markdown, editId ?? undefined);
+    if (!savedId) {
       setSaveError("Couldn't save: this browser's storage is blocked or full.");
       return;
     }
-    if (!editId) clearDraft();
-    router.push(`/play/?id=${id}`);
+    if (useDraft) clearDraft();
+    router.push(`/play/?id=${savedId}`);
   }
 
   const status = empty
@@ -128,6 +139,18 @@ function Editor({ id, from }: { id: string | null; from: string | null }) {
             <div className={styles.wizNum}>3</div>
             <div className={styles.wizBody}>
               <div className={styles.wizTitle}>Check it and start</div>
+              {needsTitle && (
+                <label className={styles.field}>
+                  <span className={styles.fieldLabel}>Title</span>
+                  <input
+                    className={styles.input}
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="e.g. Reverse a linked list"
+                    maxLength={80}
+                  />
+                </label>
+              )}
               <div className={styles.saveRow}>
                 <span className={`${styles.status} ${styles[`status_${status.tone}`]}`}>{status.text}</span>
                 <button className={`${styles.btn} ${styles.primary} ${styles.big}`} disabled={!result.ok} onClick={save}>
@@ -157,13 +180,13 @@ function Editor({ id, from }: { id: string | null; from: string | null }) {
           </li>
         </ol>
 
-        <Preview result={result} empty={empty} />
+        <Preview result={result} empty={empty} title={needsTitle ? title.trim() || "Untitled snippet" : undefined} />
       </div>
     </>
   );
 }
 
-function Preview({ result, empty }: { result: ParseResult; empty: boolean }) {
+function Preview({ result, empty, title }: { result: ParseResult; empty: boolean; title?: string }) {
   return (
     <div className={styles.preview}>
       <div className={styles.previewLabel}>Preview</div>
@@ -175,7 +198,7 @@ function Preview({ result, empty }: { result: ParseResult; empty: boolean }) {
             <span className={`${styles.tag} ${styles.tagLang}`}>{result.snippet.language}</span>
             {result.snippet.concept && <span className={styles.tag}>{result.snippet.concept}</span>}
           </div>
-          <div className={styles.previewTitle}>{result.snippet.title}</div>
+          <div className={styles.previewTitle}>{title ?? result.snippet.title}</div>
           {result.snippet.summary && <Prose text={result.snippet.summary} />}
           {result.snippet.blocks.map((b, i) => (
             <div key={i} className={styles.previewStep}>

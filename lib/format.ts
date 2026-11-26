@@ -19,7 +19,9 @@
  *   - [ ] wrong answer
  *   Why: explanation.
  *
- * Plain code (no "## " headings) is also accepted and becomes a single step.
+ * Plain code is also accepted and becomes a single step. Text only counts as the step format when it has
+ * a "## Step" / "## Quiz" heading, or "## " headings plus a code fence, so code with "## comments"
+ * (Python, shell) pastes fine.
  * Pure functions, no DOM: tested with `node --test lib/format.test.ts`.
  */
 
@@ -35,7 +37,8 @@ export interface Issue {
 }
 
 export type ParseResult =
-  | { ok: true; snippet: Snippet; warnings: Issue[] }
+  /** `plain`: pasted as plain code (no step format), so it has no title of its own. */
+  | { ok: true; snippet: Snippet; warnings: Issue[]; plain: boolean }
   | { ok: false; errors: Issue[]; warnings: Issue[] };
 
 const OPEN = /^ {0,3}(`{3,}|~{3,})[ \t]*([^\s`]*)[^`]*$/;
@@ -188,12 +191,14 @@ function plainCode(tokens: Token[], text: string, id: string): ParseResult {
   if (!code) return { ok: false, errors: [{ message: "The code is empty." }], warnings };
   const lang = codes.length ? codes[0].lang : "";
   warnings.push(...codeWarnings(code, "The code"));
+  const titled = title && title.t === "h" && codes.length > 0;
   return {
     ok: true,
     warnings,
+    plain: !titled,
     snippet: {
       id,
-      title: title && title.t === "h" && codes.length ? title.text : "Untitled snippet",
+      title: titled ? title.text : "Untitled snippet",
       language: lang ? languageName(lang) : "Plain text",
       concept: "",
       summary: "",
@@ -212,7 +217,11 @@ export function parseSnippet(input: string, id = "draft"): ParseResult {
 
   const tokens = tokenize(text.split("\n"), errors);
   if (errors.length) return { ok: false, errors, warnings };
-  if (!tokens.some((t) => t.t === "h" && t.level === 2)) return plainCode(tokens, text, id);
+  const h2 = tokens.filter((t) => t.t === "h" && t.level === 2);
+  const stepFormat =
+    h2.length > 0 &&
+    (tokens.some((t) => t.t === "code") || h2.some((t) => t.t === "h" && /^(step|quiz)\b/i.test(t.text)));
+  if (!stepFormat) return plainCode(tokens, text, id);
 
   let title = "";
   let language = "";
@@ -336,6 +345,7 @@ export function parseSnippet(input: string, id = "draft"): ParseResult {
   const lang = language || steps.find((s) => s.lang)?.lang || "";
   return {
     ok: true,
+    plain: false,
     warnings,
     snippet: {
       id,

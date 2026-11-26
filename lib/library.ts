@@ -1,13 +1,13 @@
 /**
- * The user's saved snippets and run stats, kept in this browser's localStorage.
+ * The user's saved snippets, kept in this browser's localStorage (via storage.ts).
  * Snippets are stored as their Markdown source, so format changes only need the parser updated.
- * Every access is wrapped: storage can be missing or blocked (private mode, disabled site data).
  */
 
 import { examples } from "./examples.ts";
 import { parseSnippet, toMarkdown } from "./format.ts";
 import { removeSnippetProgress } from "./progress.ts";
 import type { Snippet } from "./snippets.ts";
+import { arrayOf, isObject, num, readJSON, removeKey, str, writeJSON } from "./storage.ts";
 
 const LIBRARY_KEY = "codetyper.library.v1";
 const DRAFT_KEY = "codetyper.draft.v1";
@@ -19,24 +19,12 @@ export interface Entry {
   updatedAt: number;
 }
 
-function read<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
+function sanitizeEntry(v: unknown): Entry | null {
+  if (!isObject(v) || typeof v.id !== "string" || typeof v.markdown !== "string") return null;
+  return { id: v.id, markdown: v.markdown, createdAt: num(v.createdAt), updatedAt: num(v.updatedAt) };
 }
 
-/** Returns false when storage is unavailable or full. */
-function write(key: string, value: unknown): boolean {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch {
-    return false;
-  }
-}
+const readEntries = (): Entry[] => readJSON(LIBRARY_KEY, [], (v) => arrayOf(v, sanitizeEntry));
 
 function newId(): string {
   try {
@@ -50,7 +38,7 @@ export const isExample = (id: string) => id.startsWith("ex-");
 
 /** Newest first. */
 export function listEntries(): Entry[] {
-  return read<Entry[]>(LIBRARY_KEY, []).sort((a, b) => b.updatedAt - a.updatedAt);
+  return readEntries().sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
 export function getEntry(id: string): Entry | undefined {
@@ -59,7 +47,7 @@ export function getEntry(id: string): Entry | undefined {
 
 /** Creates a new entry, or updates `id` if given. Returns the id, or null if storage failed. */
 export function saveEntry(markdown: string, id?: string): string | null {
-  const entries = read<Entry[]>(LIBRARY_KEY, []);
+  const entries = readEntries();
   const now = Date.now();
   const existing = id ? entries.find((e) => e.id === id) : undefined;
   if (existing) {
@@ -69,13 +57,13 @@ export function saveEntry(markdown: string, id?: string): string | null {
     id = newId();
     entries.push({ id, markdown, createdAt: now, updatedAt: now });
   }
-  return write(LIBRARY_KEY, entries) ? id! : null;
+  return writeJSON(LIBRARY_KEY, entries) ? id! : null;
 }
 
 export function deleteEntry(id: string): void {
-  write(
+  writeJSON(
     LIBRARY_KEY,
-    read<Entry[]>(LIBRARY_KEY, []).filter((e) => e.id !== id),
+    readEntries().filter((e) => e.id !== id),
   );
   removeSnippetProgress(id);
 }
@@ -95,12 +83,16 @@ export function markdownFor(id: string): string | undefined {
   return ex ? toMarkdown(ex) : getEntry(id)?.markdown;
 }
 
-export const loadDraft = (): string => read<string>(DRAFT_KEY, "");
-export const saveDraft = (text: string) => write(DRAFT_KEY, text);
-export const clearDraft = () => {
-  try {
-    localStorage.removeItem(DRAFT_KEY);
-  } catch {
-    /* storage unavailable */
-  }
-};
+export const loadDraft = (): string => readJSON(DRAFT_KEY, "", (v) => str(v, ""));
+export const saveDraft = (text: string) => writeJSON(DRAFT_KEY, text);
+export const clearDraft = () => removeKey(DRAFT_KEY);
+
+/** Library order: your snippets (newest first), then the examples. */
+export const libraryOrder = (): string[] => [...listEntries().map((e) => e.id), ...examples.map((e) => e.id)];
+
+/** The snippet after `id` in library order, wrapping round; the first one if `id` isn't in the library. */
+export function nextSnippetId(id: string): string | undefined {
+  const all = libraryOrder();
+  const next = all[(all.indexOf(id) + 1) % all.length];
+  return next === id ? undefined : next;
+}

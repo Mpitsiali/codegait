@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ACHIEVEMENTS, dayStreak, levelFor } from "../../lib/game";
-import { keyFor } from "../../lib/keyboard";
+import { ACHIEVEMENTS, dayStreak } from "../../lib/game";
+import { keyFor, keyName } from "../../lib/keyboard";
 import { getProfile, getRuns, type RunRecord } from "../../lib/progress";
 import Keyboard from "./play/Keyboard";
-import { keyName } from "./play/Results";
 import p from "./play/play.module.css";
 import styles from "./app.module.css";
 
@@ -14,7 +13,6 @@ export default function StatsView() {
   const [profile] = useState(getProfile);
   const [runs] = useState(getRuns);
   const [today] = useState(() => new Date());
-  const level = levelFor(profile.xp);
   const streak = dayStreak(profile.days, today);
   const totalMs = runs.reduce((n, r) => n + r.durationMs, 0);
   const bestWpm = runs.reduce((n, r) => Math.max(n, r.wpm), 0);
@@ -51,7 +49,7 @@ export default function StatsView() {
       <>
         <h1 className={styles.pageTitle}>Stats</h1>
         <div className={styles.empty} style={{ marginTop: "1.5rem" }}>
-          No runs yet. Finish one and your level, speed history and weak keys show up here.
+          No runs yet. Finish one and your speed history, weak keys and achievements show up here.
           <p style={{ marginTop: "1rem" }}>
             <Link href="/" className={`${styles.btn} ${styles.primary}`}>
               Pick a snippet
@@ -72,17 +70,7 @@ export default function StatsView() {
       </div>
 
       <section className={styles.statTiles}>
-        <div className={`${styles.statTile} ${styles.statTileWide}`}>
-          <div className={styles.statTileLabel}>Level</div>
-          <div className={styles.statTileValue}>{level.level}</div>
-          <div className={p.xpTrack}>
-            <div className={p.xpFill} style={{ width: `${(level.into / level.needed) * 100}%` }} />
-          </div>
-          <div className={styles.cardMeta}>
-            {level.into} / {level.needed} XP to level {level.level + 1}
-          </div>
-        </div>
-        <Tile label="Day streak" value={streak ? `🔥 ${streak}` : "0"} />
+        <Tile label="Day streak" value={streak} />
         <Tile label="Runs" value={runs.length} />
         <Tile label="Typing time" value={`${Math.round(totalMs / 60000)} min`} />
         <Tile label="Best wpm" value={Math.round(bestWpm)} />

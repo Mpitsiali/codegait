@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { parseSnippet } from "../../lib/format";
-import { isExample, loadSnippet, markdownFor, saveEntry } from "../../lib/library";
+import { isExample, loadSnippet, markdownFor, nextSnippetId, saveEntry } from "../../lib/library";
 import { getBests, recordRun, type SnippetBest } from "../../lib/progress";
 import { decodeShare } from "../../lib/share";
 import type { Snippet } from "../../lib/snippets";
@@ -31,14 +31,24 @@ function initialState(id: string | null): State {
 /**
  * Read the id with useSearchParams, not location.search: on client-side navigation
  * Next renders the new page before the browser URL changes.
- * Keyed by id so a different snippet always starts from fresh state.
+ * Keyed by id so a different snippet always starts from fresh state, with two exceptions:
+ * - saving a shared snippet changes the URL to its new id but keeps the same session (and results screen);
+ * - a new share link pasted into this tab (only the #hash changes) loads fresh.
  */
 export default function PlayView() {
   const id = useSearchParams().get("id");
-  return <Play key={id ?? "shared"} id={id} />;
+  const [adopted, setAdopted] = useState<string | null>(null);
+  const [hashLoads, setHashLoads] = useState(0);
+  useEffect(() => {
+    const onHash = () => setHashLoads((n) => n + 1);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const key = id && id !== adopted ? id : `shared-${hashLoads}`;
+  return <Play key={key} id={id} onAdopt={setAdopted} />;
 }
 
-function Play({ id }: { id: string | null }) {
+function Play({ id, onAdopt }: { id: string | null; onAdopt: (id: string) => void }) {
   const router = useRouter();
   const [state, setState] = useState(() => initialState(id));
   const [stats, setStats] = useState<SnippetBest | undefined>(() =>
@@ -48,7 +58,7 @@ function Play({ id }: { id: string | null }) {
   // Shared links carry the snippet in the URL hash; decoding is async.
   useEffect(() => {
     const data = new URLSearchParams(location.hash.slice(1)).get("s");
-    if (!data || id) return;
+    if (!data || state.status !== "loading") return;
     decodeShare(data)
       .then((markdown) => {
         const r = parseSnippet(markdown, "shared");
@@ -59,7 +69,9 @@ function Play({ id }: { id: string | null }) {
         );
       })
       .catch(() => setState({ status: "error", message: "This share link is broken or incomplete." }));
-  }, [id]);
+    // Runs once per mount: the component is re-keyed for every new share link.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (state.status === "loading") return <p className={styles.loading}>Loading shared snippet…</p>;
   if (state.status === "error") {
@@ -76,12 +88,15 @@ function Play({ id }: { id: string | null }) {
   }
 
   const { snippet, markdown, source } = state;
+  const next = nextSnippetId(snippet.id);
+  const nextHref = next ? `/play/?id=${next}` : "/";
 
   function saveShared() {
-    const id = saveEntry(markdown);
-    if (!id) return window.alert("Couldn't save: this browser's storage is blocked or full.");
-    router.replace(`/play/?id=${id}`);
-    setState({ status: "ready", snippet: { ...snippet, id }, markdown, source: "saved" });
+    const newId = saveEntry(markdown);
+    if (!newId) return window.alert("Couldn't save: this browser's storage is blocked or full.");
+    onAdopt(newId); // keep this session mounted when the URL changes
+    router.replace(`/play/?id=${newId}`);
+    setState({ status: "ready", snippet: { ...snippet, id: newId }, markdown, source: "saved" });
   }
 
   return (
@@ -118,9 +133,9 @@ function Play({ id }: { id: string | null }) {
         <ShareButton markdown={markdown} className={styles.small} />
       </div>
       <PlaySession
-        key={snippet.id}
         snippet={snippet}
         best={stats}
+        nextHref={nextHref}
         onFinish={(s) => {
           const tracked = source !== "shared";
           const outcome = recordRun({

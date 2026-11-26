@@ -109,3 +109,6 @@ export function fingerIndex(fg: Finger): number {
   if (fg.name === "thumb") return 8;
   return fg.hand === "L" ? order.indexOf(fg.name) : 7 - order.indexOf(fg.name);
 }
+
+/** Readable name for a typed character: "Enter", "Space", "Tab" or the character itself. */
+export const keyName = (k: string) => (k === "\n" ? "Enter" : k === " " ? "Space" : k === "\t" ? "Tab" : k);

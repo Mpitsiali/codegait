@@ -7,12 +7,10 @@ import {
   dayStreak,
   keyLatency,
   keyPoints,
-  levelFor,
   multiplier,
   score,
   stars,
   wpmSeries,
-  xpToNext,
 } from "./game.ts";
 import { fingerIndex, keyFor } from "./keyboard.ts";
 
@@ -46,12 +44,6 @@ test("stars", () => {
   assert.equal(stars(35, 95), 2);
   assert.equal(stars(60, 99), 3);
   assert.equal(stars(60, 93), 2, "3 stars need the accuracy too");
-});
-
-test("levels", () => {
-  assert.deepEqual(levelFor(0), { level: 1, into: 0, needed: 100 });
-  assert.deepEqual(levelFor(100), { level: 2, into: 0, needed: xpToNext(2) });
-  assert.equal(levelFor(100 + xpToNext(2) + 5).level, 3);
 });
 
 test("day streak counts back from today, or from yesterday", () => {
