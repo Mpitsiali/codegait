@@ -101,9 +101,26 @@ function tokenize(lines: string[], errors: Issue[]): Token[] {
   return out;
 }
 
-/** Trim trailing spaces on each line (untypeable noise) and blank lines at both ends. Keeps tabs. */
+/** Curly quotes, non-breaking spaces and similar look-alikes become what a keyboard types. */
+const LOOKALIKES: Record<string, string> = {
+  "\u2018": "'",
+  "\u2019": "'",
+  "\u201c": '"',
+  "\u201d": '"',
+  "\u00a0": " ",
+  "\u2009": " ",
+  "\u202f": " ",
+  "\u2013": "-",
+  "\u2212": "-",
+};
+
+/**
+ * Normalise look-alike characters, trim trailing spaces on each line (untypeable noise)
+ * and blank lines at both ends. Keeps tabs.
+ */
 function cleanCode(code: string): string {
-  const lines = code.split("\n").map((l) => l.replace(/[ \t]+$/, ""));
+  const plain = code.replace(/[\u2018\u2019\u201c\u201d\u00a0\u2009\u202f\u2013\u2212]/g, (c) => LOOKALIKES[c]);
+  const lines = plain.split("\n").map((l) => l.replace(/[ \t]+$/, ""));
   while (lines.length && !lines[0]) lines.shift();
   while (lines.length && !lines[lines.length - 1]) lines.pop();
   return lines.join("\n");
@@ -148,7 +165,7 @@ function codeWarnings(code: string, label: string): Issue[] {
   const out: Issue[] = [];
   const odd = [...new Set(code.match(HARD_TO_TYPE) ?? [])];
   if (odd.length) {
-    out.push({ message: `${label} has characters most keyboards can't type: ${odd.join(" ")}` });
+    out.push({ message: `${label} has characters a keyboard can't type (${odd.join(" ")}). They'll be filled in for you.` });
   }
   if (code.split("\n").some((l) => l.length > 100)) {
     out.push({ message: `${label} has lines over 100 characters. Shorter lines are easier to type.` });

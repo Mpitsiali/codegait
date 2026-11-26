@@ -15,6 +15,8 @@ export async function typeCode(page: Page, code: string) {
 
 /** On the practice page: press Enter to start and wait out the 3-2-1 countdown. */
 export async function startRun(page: Page, firstPrompt: RegExp) {
+  // The practice view loads after the page; wait for it like a person would.
+  await expect(page.getByRole("button", { name: /Start/ })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByText(firstPrompt)).toBeVisible();
 }
