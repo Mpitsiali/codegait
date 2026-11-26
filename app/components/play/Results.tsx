@@ -61,7 +61,6 @@ export default function Results({
   quiz,
   nextHref,
   onRetry,
-  onChangeMode,
 }: {
   summary: RunSummary;
   outcome?: RunOutcome;
@@ -69,7 +68,6 @@ export default function Results({
   /** Where "Next snippet" goes (the library when there is no next one). */
   nextHref: string;
   onRetry: () => void;
-  onChangeMode: () => void;
 }) {
   const c = summary.combined;
   const shown = useCountUp(summary.score);
@@ -124,9 +122,6 @@ export default function Results({
         <Button href={nextHref} size="lg">
           Next snippet
           <Icon.ArrowRight />
-        </Button>
-        <Button variant="ghost" onClick={onChangeMode}>
-          Change mode
         </Button>
       </div>
 

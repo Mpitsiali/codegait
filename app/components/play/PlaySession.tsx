@@ -6,14 +6,15 @@ import { keyPoints, MODE_NAMES, score, stars, STAR_RULES, type PlayMode } from "
 import { effectiveMode, fullTarget, initPlay, reduce, shownEngine, type PlayAction, type PlayConfig, type PlayState } from "../../../lib/play";
 import type { RunOutcome, SnippetBest } from "../../../lib/progress";
 import { combine } from "../../../lib/session";
-import { loadSettings, saveSettings, type Settings, type SprintSecs } from "../../../lib/settings";
+import { loadSettings, saveSettings, type Settings } from "../../../lib/settings";
 import { blockIndexAt, type Snippet } from "../../../lib/snippets";
-import { Button, Icon, Kbd, Notice, Prose, Stars, Tags, Toggle, cx, withKeys } from "../ui";
+import { Button, Icon, Kbd, Notice, Stars, cx, withKeys } from "../ui";
 import CodePane from "./CodePane";
 import Hands from "./Hands";
 import Hud, { type HudExtra } from "./Hud";
 import Keyboard, { fingerHint, fingersFor } from "./Keyboard";
 import Results, { type RunSummary } from "./Results";
+import SidePanel from "./SidePanel";
 import { play } from "./sounds";
 import styles from "./PlaySession.module.css";
 
@@ -23,11 +24,17 @@ export default function PlaySession({
   snippet,
   best,
   nextHref,
+  actions,
+  notice,
   onFinish,
 }: {
   snippet: Snippet;
   best?: SnippetBest;
   nextHref: string;
+  /** Edit / share buttons, shown in the side panel. */
+  actions?: ReactNode;
+  /** Shown above the code (e.g. "someone shared this"). */
+  notice?: ReactNode;
   /** Records the run; the returned outcome (new best, achievements) shows on the results screen. */
   onFinish: (summary: RunSummary) => RunOutcome | undefined;
 }) {
@@ -41,7 +48,6 @@ export default function PlaySession({
   const [state, setState] = useState<PlayState>(() => initPlay(configFor(settings)));
   const [outcome, setOutcome] = useState<RunOutcome | undefined>();
   const [capsLock, setCapsLock] = useState(false);
-  const [showOptions, setShowOptions] = useState(false);
   const [touchOnly] = useState(() => window.matchMedia("(pointer: coarse) and (hover: none)").matches);
 
   // Refs so event listeners and timers always see the latest values without re-subscribing.
@@ -235,101 +241,87 @@ export default function PlaySession({
     </>
   );
 
-  const step = snippet.blocks[activeStep];
   const results = phase === "results";
   const CoachIcon = coach.tone === "bad" ? Icon.Alert : coach.tone === "good" ? Icon.Check : Icon.Info;
 
+  // Steps list in the side panel: how many are done, and which one is open.
+  const inBreak = phase === "break" || (phase === "paused" && state.resumeTo === "break");
+  const doneSteps = results ? steps.length : rounds ? state.round + (inBreak ? 1 : 0) : phase === "start" ? 0 : activeStep;
+  const currentStep = results ? -1 : rounds ? doneSteps : activeStep;
+
   return (
-    <div className={styles.session}>
-      <header className={styles.head}>
-        <Tags items={[snippet.language, snippet.concept]} />
-        <h1 className={styles.title}>{snippet.title}</h1>
-      </header>
+    <div className={styles.layout}>
+      <SidePanel
+        snippet={snippet}
+        best={best}
+        actions={actions}
+        phase={phase}
+        done={doneSteps}
+        current={currentStep}
+        breakNext={rounds && inBreak}
+        settings={settings}
+        mode={mode}
+        onChange={updateSettings}
+        onPause={() => act({ type: "pause", now: Date.now() })}
+        onResume={() => act({ type: "resume", now: Date.now() })}
+        onRestart={start}
+      />
 
-      {touchOnly && (
-        <Notice tone="warn">This needs a physical keyboard. Connect one, or come back on a computer.</Notice>
-      )}
+      <div className={styles.main}>
+        {notice}
+        {touchOnly && (
+          <Notice tone="warn">This needs a physical keyboard. Connect one, or come back on a computer.</Notice>
+        )}
 
-      {results ? (
-        <Results
-          summary={summarize(state)}
-          outcome={outcome}
-          quiz={snippet.quiz}
-          nextHref={nextHref}
-          onRetry={start}
-          onChangeMode={() => {
-            setShowOptions(true);
-            act({ type: "menu" });
-          }}
-        />
-      ) : (
-        <>
-          {phase === "start" ? (
-            <StartCard
-              snippet={snippet}
-              settings={settings}
-              best={best}
-              showOptions={showOptions}
-              onToggleOptions={() => setShowOptions(!showOptions)}
-              onChange={updateSettings}
-              onStart={start}
-            />
-          ) : (
-            <>
-              <Hud score={keyPoints(c.log)} streak={c.streak} wpm={c.wpm} accuracy={c.accuracy} extra={extra} />
-              <div className={cx(styles.coach, styles[`coach_${coach.tone}`])}>
-                <CoachIcon />
-                <span className={styles.coachText} role="status" aria-live="polite">
-                  {withKeys(coach.text)}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => act({ type: phase === "paused" ? "resume" : "pause", now: Date.now() })}
-                >
-                  {phase === "paused" ? <Icon.Play /> : <Icon.Pause />}
-                  {phase === "paused" ? "Resume" : "Pause"} <Kbd>Esc</Kbd>
-                </Button>
-              </div>
-              {step?.explain && (
-                <div className={styles.stepCard}>
-                  <div className={styles.stepLabel}>
-                    {steps.length > 1 ? `Step ${activeStep + 1} of ${steps.length}` : "What this code does"}
-                  </div>
-                  <Prose text={step.explain} />
-                </div>
-              )}
-            </>
-          )}
-
-          <CodePane
-            target={paneTarget}
-            engine={phase === "start" ? null : engine}
-            before={before}
-            afterNote={afterNote}
-            live={phase === "playing"}
-            nudge={nudge}
-            overlay={overlay}
-            header={header}
+        {results ? (
+          <Results
+            summary={summarize(state)}
+            outcome={outcome}
+            quiz={snippet.quiz}
+            nextHref={nextHref}
+            onRetry={start}
           />
+        ) : (
+          <>
+            {phase === "start" ? (
+              <StartBar mode={mode} sprintSecs={settings.sprintSecs} onStart={start} />
+            ) : (
+              <>
+                <Hud score={keyPoints(c.log)} streak={c.streak} wpm={c.wpm} accuracy={c.accuracy} extra={extra} />
+                <div className={cx(styles.coach, styles[`coach_${coach.tone}`])}>
+                  <CoachIcon />
+                  <span className={styles.coachText} role="status" aria-live="polite">
+                    {withKeys(coach.text)}
+                  </span>
+                  {phase !== "paused" && (
+                    <span className={styles.coachHint}>
+                      <Kbd>Esc</Kbd> pause
+                    </span>
+                  )}
+                </div>
+              </>
+            )}
 
-          {settings.keyboard && phase !== "start" && (
-            <div className={styles.guide}>
-              <Keyboard next={nextChar} last={state.last} />
-              <Hands active={fingersFor(nextChar)} n={state.last?.n ?? 0} hint={fingerHint(nextChar)} />
-            </div>
-          )}
+            <CodePane
+              target={paneTarget}
+              engine={phase === "start" ? null : engine}
+              before={before}
+              afterNote={afterNote}
+              live={phase === "playing"}
+              nudge={nudge}
+              overlay={overlay}
+              header={header}
+            />
 
-          <div className={styles.toggles}>
-            <Toggle checked={settings.keyboard} onChange={() => updateSettings({ keyboard: !settings.keyboard })}>
-              Keyboard guide
-            </Toggle>
-            <Toggle checked={settings.sound} onChange={() => updateSettings({ sound: !settings.sound })}>
-              Sound
-            </Toggle>
-          </div>
-        </>
-      )}
+            {settings.keyboard && phase !== "start" && (
+              <div className={styles.guide}>
+                <Keyboard next={nextChar} last={state.last} />
+                <Hands active={fingersFor(nextChar)} n={state.last?.n ?? 0} hint={fingerHint(nextChar)} />
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -345,38 +337,11 @@ function summarize(s: PlayState): RunSummary {
   };
 }
 
-function StartCard({
-  snippet,
-  settings,
-  best,
-  showOptions,
-  onToggleOptions,
-  onChange,
-  onStart,
-}: {
-  snippet: Snippet;
-  settings: Settings;
-  best?: SnippetBest;
-  showOptions: boolean;
-  onToggleOptions: () => void;
-  onChange: (patch: Partial<Settings>) => void;
-  onStart: () => void;
-}) {
-  const steps = snippet.blocks.length;
-  const chars = snippet.blocks.reduce((n, b) => n + b.code.length + 1, -1);
-  const modes: PlayMode[] = steps > 1 ? ["rounds", "sprint", "full"] : ["full", "sprint"];
-  const current: PlayMode = settings.playMode === "rounds" && steps < 2 ? "full" : settings.playMode;
-  const desc: Record<PlayMode, string> = {
-    rounds: `One step at a time (${steps} steps), with its explanation and a short break between each.`,
-    sprint: "Type as much as you can before the timer runs out. The code starts over if you finish.",
-    full: `All ${chars} characters in one go.`,
-  };
-  const modeLine = current === "sprint" ? `${MODE_NAMES.sprint}, ${settings.sprintSecs}s` : MODE_NAMES[current];
-
+/** Above the code before a run: the Start button, what the run will be, and what earns stars. */
+function StartBar({ mode, sprintSecs, onStart }: { mode: PlayMode; sprintSecs: number; onStart: () => void }) {
+  const modeLine = mode === "sprint" ? `${MODE_NAMES.sprint}, ${sprintSecs}s` : MODE_NAMES[mode];
   return (
     <div className={styles.start}>
-      {snippet.summary && <Prose text={snippet.summary} className={styles.summary} />}
-
       <div className={styles.startRow}>
         <Button variant="primary" size="lg" onClick={onStart}>
           <Icon.Play />
@@ -386,24 +351,9 @@ function StartCard({
           <span>
             <b>{modeLine}</b> · wrong keys are blocked
           </span>
-          <span className={styles.hint}>
-            Or just start typing ·{" "}
-            <button className={styles.linkBtn} onClick={onToggleOptions} aria-expanded={showOptions}>
-              {showOptions ? "Hide options" : "Change mode"}
-            </button>
-          </span>
+          <span className={styles.hint}>Or just start typing. Change the mode in the panel on the left.</span>
         </div>
-        {best?.bestScore !== undefined && (
-          <div className={styles.startBest}>
-            <span className={styles.hint}>Your best</span>
-            <span>
-              <Stars n={best.bestStars ?? 1} size={13} /> {best.bestWpm} wpm · {best.bestAccuracy}% ·{" "}
-              {best.bestScore.toLocaleString()}
-            </span>
-          </div>
-        )}
       </div>
-
       <div className={styles.starRules}>
         <span>
           <Stars n={1} size={12} label={false} /> finish
@@ -415,42 +365,6 @@ function StartCard({
           <Stars n={3} size={12} label={false} /> {STAR_RULES[1].wpm} wpm + {STAR_RULES[1].accuracy}%
         </span>
       </div>
-
-      {showOptions && (
-        <div className={styles.options}>
-          <div className={styles.optionLabel} id="mode-label">
-            Mode
-          </div>
-          <div className={styles.tiles} role="radiogroup" aria-labelledby="mode-label">
-            {modes.map((m) => (
-              <button
-                key={m}
-                role="radio"
-                aria-checked={current === m}
-                className={cx(styles.tile, current === m && styles.tileOn)}
-                onClick={() => onChange({ playMode: m })}
-              >
-                <span className={styles.tileTitle}>{MODE_NAMES[m]}</span>
-                <span className={styles.tileDesc}>{desc[m]}</span>
-              </button>
-            ))}
-          </div>
-          {current === "sprint" && (
-            <>
-              <div className={styles.optionLabel} id="time-label">
-                Time
-              </div>
-              <div className={styles.segmented} role="group" aria-labelledby="time-label">
-                {([30, 60, 120] as SprintSecs[]).map((sec) => (
-                  <button key={sec} aria-pressed={settings.sprintSecs === sec} onClick={() => onChange({ sprintSecs: sec })}>
-                    {sec} seconds
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
     </div>
   );
 }

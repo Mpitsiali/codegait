@@ -1,35 +1,31 @@
-.session {
+/* Practice screen: side panel on the left, the code on the right. */
+.layout {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
+.main {
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
   min-width: 0;
 }
-
-.head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  margin-bottom: var(--s-2);
-}
-.title {
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
-/* ---------- start card ---------- */
+/* ---------- before a run ---------- */
 .start {
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
-  padding: var(--s-5);
+  padding: var(--s-4) var(--s-5);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--panel);
-}
-.summary {
-  color: var(--muted);
 }
 .startRow {
   display: flex;
@@ -49,33 +45,11 @@
 .hint {
   color: var(--muted);
 }
-.linkBtn {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font-size: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--accent-line);
-  text-underline-offset: 3px;
-}
-.linkBtn:hover {
-  text-decoration-color: currentColor;
-}
-.startBest {
-  margin-left: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--s-1);
-  font-size: var(--fs-sm);
-  font-variant-numeric: tabular-nums;
-}
 .starRules {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2) var(--s-5);
-  padding-top: var(--s-4);
+  padding-top: var(--s-3);
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: var(--fs-xs);
@@ -86,85 +60,13 @@
   gap: var(--s-2);
 }
 
-.options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--border);
-}
-.optionLabel {
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: var(--s-3);
-}
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
-  padding: var(--s-3) var(--s-4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-sm);
-  background: var(--raised);
-  text-align: left;
-  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
-}
-.tile:hover {
-  border-color: var(--muted);
-}
-.tileOn,
-.tileOn:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-.tileTitle {
-  font-weight: 600;
-  font-size: var(--fs-sm);
-}
-.tileDesc {
-  color: var(--muted);
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-}
-
-.segmented {
-  display: inline-flex;
-  align-self: flex-start;
-  padding: 3px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-sm);
-  background: var(--bg);
-}
-.segmented button {
-  padding: var(--s-1) var(--s-3);
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-}
-.segmented button:hover {
-  color: var(--text);
-}
-.segmented button[aria-pressed="true"] {
-  background: var(--raised);
-  color: var(--text);
-}
-
 /* ---------- instruction line ---------- */
 .coach {
   display: flex;
   align-items: center;
   gap: var(--s-3);
   min-height: 2.75rem;
-  padding: var(--s-1) var(--s-1) var(--s-1) var(--s-4);
+  padding: var(--s-1) var(--s-4);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--panel);
@@ -178,6 +80,14 @@
   flex: 1;
   min-width: 0;
 }
+.coachHint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+}
 .coach_good > svg {
   color: var(--good);
 }
@@ -188,24 +98,6 @@
 .coach_bad > svg,
 .coach_bad .coachText {
   color: var(--bad);
-}
-
-/* ---------- step explanation ---------- */
-.stepCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding: var(--s-4) var(--s-5);
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--panel);
-}
-.stepLabel {
-  color: var(--accent);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 /* ---------- code pane header ---------- */
@@ -339,10 +231,4 @@
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--panel);
-}
-
-.toggles {
-  display: flex;
-  gap: var(--s-5);
-  justify-content: flex-end;
 }

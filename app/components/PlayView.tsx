@@ -97,45 +97,43 @@ function Play({ id, onAdopt }: { id: string | null; onAdopt: (id: string) => voi
     setState({ status: "ready", snippet: { ...snippet, id: newId }, markdown, source: "saved" });
   }
 
-  return (
+  const actions = (
     <>
-      <div className={styles.bar}>
-        <Button href="/" variant="ghost" size="sm">
-          <Icon.ArrowLeft />
-          Library
+      {source === "saved" && (
+        <Button href={`/new/?id=${snippet.id}`} variant="ghost" size="sm">
+          <Icon.Edit />
+          Edit
         </Button>
-        <span className={styles.spacer} />
-        {source === "saved" && (
-          <Button href={`/new/?id=${snippet.id}`} variant="ghost" size="sm">
-            <Icon.Edit />
-            Edit
-          </Button>
-        )}
-        {source === "example" && (
-          <Button href={`/new/?from=${snippet.id}`} variant="ghost" size="sm">
-            <Icon.Edit />
-            Edit a copy
-          </Button>
-        )}
-        <ShareButton markdown={markdown} />
-      </div>
-      {source === "shared" && (
-        <div className={styles.notice}>
-          <Notice
-            action={
-              <Button variant="primary" size="sm" onClick={saveShared}>
-                Save to my library
-              </Button>
-            }
-          >
-            Someone shared this snippet with you. Save it to keep it and track your best score.
-          </Notice>
-        </div>
       )}
+      {source === "example" && (
+        <Button href={`/new/?from=${snippet.id}`} variant="ghost" size="sm">
+          <Icon.Edit />
+          Edit a copy
+        </Button>
+      )}
+      <ShareButton markdown={markdown} />
+    </>
+  );
+  const notice =
+    source === "shared" ? (
+      <Notice
+        action={
+          <Button variant="primary" size="sm" onClick={saveShared}>
+            Save to my library
+          </Button>
+        }
+      >
+        Someone shared this snippet with you. Save it to keep it and track your best score.
+      </Notice>
+    ) : undefined;
+
+  return (
       <PlaySession
         snippet={snippet}
         best={stats}
         nextHref={nextHref}
+        actions={actions}
+        notice={notice}
         onFinish={(s) => {
           const tracked = source !== "shared";
           const outcome = recordRun({
@@ -157,6 +155,5 @@ function Play({ id, onAdopt }: { id: string | null; onAdopt: (id: string) => voi
           return outcome;
         }}
       />
-    </>
   );
 }
