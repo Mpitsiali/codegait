@@ -389,7 +389,7 @@ export default function PlaySession({
       className={cx(
         styles.layout,
         showExplain && styles.withExplain,
-        hasNotes && styles.hasNotes,
+        hasNotes && settings.notes && styles.hasNotes,
       )}
     >
       <div className={styles.sideArea}>
@@ -488,6 +488,10 @@ export default function PlaySession({
               header={header}
               notes={paneNotes}
               beforeNotes={beforeNotes}
+              notesOpen={settings.notes}
+              onToggleNotes={() => updateSettings({ notes: !settings.notes })}
+              notesWidth={settings.notesWidth}
+              onNotesWidth={(notesWidth) => updateSettings({ notesWidth })}
             />
 
             {settings.keyboard && phase !== "start" && (

@@ -158,6 +158,7 @@ export default function LandingDemo() {
             live={!reduced}
             nudge={0}
             followCaret={false}
+            notesWidth={240}
             header={
               <>
                 <span className={styles.lang}>{s.language}</span>

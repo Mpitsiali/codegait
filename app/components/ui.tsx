@@ -143,6 +143,16 @@ export const Icon = {
       <path d="M8 3v10M3 8h10" />
     </Svg>
   ),
+  Close: ({ size }: IconProps) => (
+    <Svg size={size}>
+      <path d="M4 4l8 8M12 4l-8 8" />
+    </Svg>
+  ),
+  Notes: ({ size }: IconProps) => (
+    <Svg size={size}>
+      <path d="M3 4.5h10M3 8h10M3 11.5h6" />
+    </Svg>
+  ),
   Check: ({ size }: IconProps) => (
     <Svg size={size}>
       <path d="M3 8.5l3.2 3L13 4.5" />

@@ -53,33 +53,95 @@
   white-space: pre;
 }
 
-/* Notes: code comments shown beside their line, never typed. One line each; full text on hover
-   (and in the right panel for the current line). */
-.note {
+/* ---------- notes: code comments beside their line, never typed ---------- */
+/* Two columns with rows of the same height (0.95rem x 1.8), so every note stays level with its
+   line; the code column scrolls sideways on its own. */
+.split {
+  display: flex;
+  min-width: 0;
+}
+.codeCol {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+}
+.notesCol {
   flex: none;
-  width: 20rem;
-  margin-left: var(--s-3);
-  padding-left: var(--s-3);
-  border-left: 1px solid var(--border);
-  color: var(--muted);
+  max-width: 70%;
+  min-width: 0;
   font-family: var(--font-sans);
   font-size: var(--fs-xs);
-  /* same line box as the code (0.95rem x 1.8), so the note sits level with its line */
+}
+.note {
+  height: calc(0.95rem * 1.8);
   line-height: calc(0.95rem * 1.8);
+  padding: 0 var(--s-4) 0 var(--s-3);
+  color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transition: color var(--t-fast) var(--ease);
 }
 .note:hover {
-  white-space: normal;
   color: var(--text);
 }
 .noteActive {
   color: var(--text);
-  border-left-color: var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
+/* The line between code and notes. Draggable on the practice screen. */
+.divider {
+  position: relative;
+  flex: none;
+  width: 1px;
+  background: var(--border);
+}
+.dividerDrag {
+  cursor: col-resize;
+  touch-action: none;
+}
+/* A wider, invisible grab area around the 1px line. */
+.dividerDrag::before {
+  content: "";
+  position: absolute;
+  inset: 0 -5px;
+}
+.dividerDrag:hover,
+.dragging .divider {
+  background: var(--accent);
+}
+.dragging {
+  cursor: col-resize;
+  user-select: none;
+}
+
+/* Notes on/off, in the pane header. */
+.notesToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  height: 1.6rem;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.notesToggle:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  background: var(--raised);
+}
+.notesToggleOn {
+  color: var(--text);
+}
 .typed {
   color: var(--text);
 }
