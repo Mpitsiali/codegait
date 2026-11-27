@@ -20,6 +20,15 @@ for (const [label, viewport] of [
     await expect(page.getByRole("heading", { name: /Type the code/ })).toBeVisible();
     await shot(page, `${label}-1-home`);
 
+    await page.goto("/learn/");
+    await expect(page.getByRole("heading", { name: "Learn" })).toBeVisible();
+    await shot(page, `${label}-1b-learn`);
+    for (const lang of ["python", "go"]) {
+      await page.goto(`/learn/${lang}/`);
+      await expect(page.getByText(/of \d+ practiced/)).toBeVisible();
+      await shot(page, `${label}-1c-learn-${lang}`);
+    }
+
     await page.goto("/new/");
     await shot(page, `${label}-2-add-empty`);
     await page.getByRole("button", { name: "Load an example" }).click();

@@ -78,15 +78,25 @@ Why: explanation.
 | `lib/game.ts` | Score, combo, stars, day streak, achievements, mode names. Tune constants here. |
 | `lib/format.ts` | Markdown ↔ snippet parser, with line-numbered errors and warnings. |
 | `lib/storage.ts` | The only code that touches `localStorage`. Every read is validated; corrupt data falls back to defaults. |
-| `lib/library.ts` | Saved snippets, library order, editor draft. |
+| `lib/catalog.ts` | Learn pages: languages, topics and the order of built-in snippets. Add a language or topic here. |
+| `lib/library.ts` | Saved snippets, next-snippet order, editor draft. |
 | `lib/progress.ts` | Run history, bests, achievements, practice days, per-key totals. |
 | `lib/settings.ts` | Mode, timed length, keyboard guide, sound. |
 | `lib/share.ts` | Share links: deflate + base64url in the URL hash. |
 | `lib/keyboard.ts` | US QWERTY layout, finger map, key names. |
-| `lib/prompt.ts`, `lib/examples.ts` | The AI prompt; built-in Python and Go examples. |
+| `lib/prompt.ts`, `lib/examples.ts` | The AI prompt; built-in Python and Go snippets (6 each). |
 | `app/components/play/PlaySession.tsx` | The practice screen: start card, stats row, instruction line, code pane, keyboard guide, results. |
 | `app/components/ui.tsx` | Shared primitives: Button, Kbd, Stars, icons, Notice, Details, Toggle. |
-| `app/page.tsx`, `app/new/`, `app/play/`, `app/stats/` | Library, Add code (`?id=` edit, `?from=` copy an example), Practice (`?id=…` or `#s=…` shared), Stats. |
+| `app/components/Landing.tsx`, `LandingDemo.tsx` | Landing page; the hero demo drives the real engine and code pane. |
+
+| Route | Page |
+| --- | --- |
+| `/` | Landing: live typing demo, how it works, languages, bring your own code. "Continue" strip for returning visitors. |
+| `/learn/` | Language cards and your own saved snippets. |
+| `/learn/python/`, `/learn/go/` | One language's snippets, grouped by topic, with your progress. |
+| `/new/` | Add code (`?id=` edit, `?from=` copy a built-in). |
+| `/play/` | Practice (`?id=…`, or `#s=…` for a shared link). |
+| `/stats/` | Stats. |
 
 ## Design
 
