@@ -18,7 +18,7 @@ export interface Settings {
   notesWidth: number;
 }
 
-export const NOTES_WIDTH = { min: 160, default: 320, max: 720 } as const;
+export const NOTES_WIDTH = { min: 160, default: 360, max: 720 } as const;
 export const clampNotesWidth = (w: number) =>
   Math.round(Math.min(NOTES_WIDTH.max, Math.max(NOTES_WIDTH.min, w)));
 

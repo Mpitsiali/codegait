@@ -35,7 +35,7 @@ import {
   saveSettings,
   type Settings,
 } from "../../../lib/settings";
-import { withNotes } from "../../../lib/comments";
+import { commentToken, withNotes } from "../../../lib/comments";
 import { blockIndexAt, type Snippet } from "../../../lib/snippets";
 import { Button, Icon, Kbd, Notice, Stars, cx, withKeys } from "../ui";
 import CodePane from "./CodePane";
@@ -419,6 +419,7 @@ export default function PlaySession({
             showStep={hasExplanations}
             hasNotes={hasNotes}
             lineNote={lineNote}
+            commentToken={commentToken(snippet.language) ?? undefined}
           />
         </div>
       )}
@@ -488,6 +489,7 @@ export default function PlaySession({
               header={header}
               notes={paneNotes}
               beforeNotes={beforeNotes}
+              commentToken={commentToken(snippet.language) ?? undefined}
               notesOpen={settings.notes}
               onToggleNotes={() => updateSettings({ notes: !settings.notes })}
               notesWidth={settings.notesWidth}

@@ -65,12 +65,34 @@
   min-width: 0;
   overflow-x: auto;
 }
+/* Comments look like comments: monospace, italic, comment grey, with the language's token. */
 .notesCol {
   flex: none;
   max-width: 70%;
   min-width: 0;
-  font-family: var(--font-sans);
-  font-size: var(--fs-xs);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+.noteToken {
+  color: var(--dim);
+}
+.noteActive .noteToken {
+  color: var(--accent);
+}
+/* With comments shown, lines end close to the divider so the leader reaches it. */
+.split .line {
+  padding-right: var(--s-2);
+}
+.leader {
+  flex: 1 0 1rem;
+  align-self: center;
+  height: 0;
+  margin-left: var(--s-3);
+  border-bottom: 1px dotted var(--border-strong);
+}
+.leaderActive {
+  border-bottom-color: var(--accent-line);
 }
 .note {
   height: calc(0.95rem * 1.8);

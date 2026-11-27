@@ -94,7 +94,7 @@ function Editor({ id, from }: { id: string | null; from: string | null }) {
     router.push(`/play/?id=${savedId}`);
   }
 
-  // Code comments become notes beside the code (never typed).
+  // Code comments are shown beside the code, never typed.
   const noteCount = result.ok ? withNotes(result.snippet).count : 0;
 
   const status = empty
@@ -104,7 +104,7 @@ function Editor({ id, from }: { id: string | null; from: string | null }) {
           tone: "ok",
           text: `Ready: ${result.snippet.blocks.length} ${result.snippet.blocks.length === 1 ? "step" : "steps"}${
             result.snippet.quiz ? " + quiz" : ""
-          }${noteCount ? ` + ${noteCount} ${noteCount === 1 ? "note" : "notes"}` : ""}`,
+          }${noteCount ? ` + ${noteCount} ${noteCount === 1 ? "comment" : "comments"}` : ""}`,
         }
       : {
           tone: "bad",
@@ -139,8 +139,8 @@ function Editor({ id, from }: { id: string | null; from: string | null }) {
                 Ask for short code comments
               </Toggle>
               <p className={styles.hint}>
-                Comments show beside the code as notes while you type. They are
-                never typed.
+                Comments show beside the code while you type. You never type
+                them.
               </p>
               <div className={styles.row}>
                 <CopyPromptButton comments={promptComments} />

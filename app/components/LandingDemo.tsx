@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { withNotes } from "../../lib/comments";
+import { commentToken, withNotes } from "../../lib/comments";
 import { createEngine, press, type EngineState } from "../../lib/engine";
 import { examples } from "../../lib/examples";
 import { keyName } from "../../lib/keyboard";
@@ -158,7 +158,8 @@ export default function LandingDemo() {
             live={!reduced}
             nudge={0}
             followCaret={false}
-            notesWidth={240}
+            notesWidth={260}
+            commentToken={commentToken(s.language) ?? undefined}
             header={
               <>
                 <span className={styles.lang}>{s.language}</span>

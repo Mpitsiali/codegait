@@ -28,6 +28,7 @@ export default function CodePane({
   header,
   notes,
   beforeNotes,
+  commentToken,
   notesOpen = true,
   onToggleNotes,
   notesWidth = NOTES_WIDTH.default,
@@ -52,6 +53,8 @@ export default function CodePane({
   notes?: string[];
   /** Notes for the `before` lines. */
   beforeNotes?: string[];
+  /** The language's line comment token ("//", "#"), shown before each note so it reads as a comment. */
+  commentToken?: string;
   /** Show the notes column. With `onToggleNotes`, a Notes button in the header switches it. */
   notesOpen?: boolean;
   onToggleNotes?: () => void;
@@ -137,12 +140,28 @@ export default function CodePane({
     (line) => cursor >= line.start && cursor <= line.start + line.text.length,
   );
 
+  /** A dotted line from the end of the code to its comment. */
+  const leader = (note: string | undefined, active = false) =>
+    showNotes && note ? (
+      <span className={cx(styles.leader, active && styles.leaderActive)} aria-hidden="true" />
+    ) : null;
+
+  /** One comment, written the way the language writes it: "// text" or "# text". */
+  const comment = (text: string | undefined) =>
+    text ? (
+      <>
+        {commentToken && <span className={styles.noteToken}>{commentToken} </span>}
+        {text}
+      </>
+    ) : null;
+
   const code = (
     <>
       {prevLines.map((text, i) => (
         <div key={`p${i}`} className={cx(styles.line, styles.doneLine)}>
           <span className={styles.gutter}>{i + 1}</span>
           <span className={styles.text}>{text || " "}</span>
+          {leader(beforeNotes?.[i])}
         </div>
       ))}
       {lines.map((line, li) => {
@@ -165,6 +184,7 @@ export default function CodePane({
                   ),
                 )}
             </span>
+            {leader(notes?.[li], onLine[li] && engine !== null)}
           </div>
         );
       })}
@@ -181,14 +201,18 @@ export default function CodePane({
             type="button"
             className={cx(styles.notesToggle, notesOpen && styles.notesToggleOn)}
             aria-pressed={notesOpen}
-            title={notesOpen ? "Hide the notes column" : "Show notes beside the code"}
+            title={
+              notesOpen
+                ? "Hide the code comments. You never type them."
+                : "Show the code comments beside the code. You never type them."
+            }
             onClick={(e) => {
               onToggleNotes();
               e.currentTarget.blur(); // keys go back to typing
             }}
           >
             <Icon.Notes size={14} />
-            Notes
+            Comments
             {notesOpen && <Icon.Close size={12} />}
           </button>
         )}
@@ -206,19 +230,19 @@ export default function CodePane({
               className={cx(styles.divider, onNotesWidth && styles.dividerDrag)}
               role={onNotesWidth ? "separator" : undefined}
               aria-orientation={onNotesWidth ? "vertical" : undefined}
-              aria-label={onNotesWidth ? "Resize notes" : undefined}
+              aria-label={onNotesWidth ? "Resize comments" : undefined}
               title={onNotesWidth ? "Drag to resize. Double-click to reset." : undefined}
               onPointerDown={startResize}
               onDoubleClick={() => onNotesWidth?.(NOTES_WIDTH.default)}
             />
-            <div className={styles.notesCol} style={{ width }}>
+            <div className={styles.notesCol} style={{ width }} aria-label="Code comments, not typed">
               {prevLines.map((_, i) => (
                 <div
                   key={`p${i}`}
                   className={styles.note}
                   title={beforeNotes?.[i] || undefined}
                 >
-                  {beforeNotes?.[i]}
+                  {comment(beforeNotes?.[i])}
                 </div>
               ))}
               {lines.map((_, li) => {
@@ -233,7 +257,7 @@ export default function CodePane({
                     )}
                     title={notes?.[li] || undefined}
                   >
-                    {notes?.[li]}
+                    {comment(notes?.[li])}
                   </div>
                 );
               })}

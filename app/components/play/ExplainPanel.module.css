@@ -71,7 +71,12 @@
   margin-bottom: var(--s-1);
 }
 .lineNoteText {
+  font-family: var(--font-mono);
   font-size: var(--fs-sm);
+  font-style: italic;
   line-height: 1.6;
   animation: open var(--t-med) var(--ease);
+}
+.lineNoteToken {
+  color: var(--accent);
 }

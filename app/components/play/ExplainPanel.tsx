@@ -13,6 +13,7 @@ export default function ExplainPanel({
   showStep,
   hasNotes,
   lineNote,
+  commentToken,
 }: {
   snippet: Snippet;
   /** The open step: the one being typed, or the next one during a break. */
@@ -24,6 +25,8 @@ export default function ExplainPanel({
   hasNotes: boolean;
   /** Full note for the line being typed; "" when it has none. */
   lineNote: string;
+  /** "//" or "#": the comment is shown the way the code writes it. */
+  commentToken?: string;
 }) {
   const steps = snippet.blocks;
   const step = steps[current];
@@ -59,13 +62,17 @@ export default function ExplainPanel({
       )}
       {hasNotes && (
         <div className={showStep ? styles.lineNote : undefined}>
-          <h3 className={styles.label}>This line</h3>
-          <p
-            key={lineNote}
-            className={lineNote ? styles.lineNoteText : styles.muted}
-          >
-            {lineNote || "No note on this line."}
-          </p>
+          <h3 className={styles.label}>Comment on this line</h3>
+          {lineNote ? (
+            <p key={lineNote} className={styles.lineNoteText}>
+              {commentToken && (
+                <span className={styles.lineNoteToken}>{commentToken} </span>
+              )}
+              {lineNote}
+            </p>
+          ) : (
+            <p className={styles.muted}>No comment on this line.</p>
+          )}
         </div>
       )}
     </aside>
