@@ -99,9 +99,16 @@ test("reports clear errors", () => {
 });
 
 test("warns about characters that are hard to type", () => {
+  const r = parseSnippet("## Step\n```\nprint(\"café\")\n```");
+  assert.ok(r.ok);
+  assert.match(r.warnings[0].message, /é/);
+});
+
+test("turns curly quotes into straight ones without a warning", () => {
   const r = parseSnippet("## Step\n```\nprint(“hi”)\n```");
   assert.ok(r.ok);
-  assert.match(r.warnings[0].message, /“/);
+  if (r.ok) assert.equal(r.snippet.blocks[0].code, 'print("hi")');
+  assert.equal(r.warnings.length, 0);
 });
 
 test("toMarkdown round-trips the built-in examples", () => {
