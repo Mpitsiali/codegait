@@ -1,0 +1,33 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-7);
+}
+
+/* "2 of 6 practiced" with a thin bar. */
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: calc(-1 * var(--s-4));
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  width: 8rem;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.topic {
+  min-width: 0;
+}

@@ -1,0 +1,46 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: var(--s-4);
+}
+.yours {
+  margin-top: var(--s-8);
+}
+
+/* ---------- one language ---------- */
+.back {
+  margin-left: calc(-1 * var(--s-3));
+  margin-bottom: var(--s-4);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+.key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 1px solid var(--accent-line);
+  border-bottom-width: 4px;
+  border-radius: 9px;
+  background: var(--raised);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1;
+}
+.title {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.sub {
+  margin-top: var(--s-1);
+  color: var(--muted);
+}

@@ -1,22 +1,4 @@
-.intro {
-  margin-bottom: var(--s-7);
-}
-.title {
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
-}
-.sub {
-  margin-top: var(--s-2);
-  color: var(--muted);
-  max-width: 72ch;
-}
-
-.section + .section {
-  margin-top: var(--s-7);
-}
-
+/* Snippet lists: a bordered list of rows (Learn pages, Your snippets). */
 .list {
   list-style: none;
   margin: 0;
@@ -53,7 +35,7 @@
   min-width: 0;
   padding: var(--s-1) 0;
 }
-.lang {
+.tag {
   grid-area: lang;
   width: 4.5rem;
   color: var(--accent);
@@ -78,6 +60,14 @@
   display: block;
   color: var(--muted);
   font-size: var(--fs-sm);
+}
+
+/* No tag column: title and meta take the full width. */
+.noTag {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "title"
+    "meta";
 }
 
 .best {
@@ -159,13 +149,18 @@
     grid-area: start;
     min-width: 0;
   }
-  .lang {
+  .tag {
     width: auto;
   }
   .main {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "lang"
+      "title"
+      "meta";
+  }
+  .noTag {
+    grid-template-areas:
       "title"
       "meta";
   }

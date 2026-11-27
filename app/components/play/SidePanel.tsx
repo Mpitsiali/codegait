@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { languageOf, learnHref } from "../../../lib/catalog";
 import { MODE_NAMES, type PlayMode } from "../../../lib/game";
 import type { Phase } from "../../../lib/play";
 import type { SnippetBest } from "../../../lib/progress";
@@ -67,9 +68,9 @@ export default function SidePanel({
     <aside className={styles.side} aria-label="Snippet, steps and controls">
       {/* ---------- snippet ---------- */}
       <section className={styles.section}>
-        <Button href="/" variant="ghost" size="sm" className={styles.back}>
+        <Button href={learnHref(snippet.id)} variant="ghost" size="sm" className={styles.back}>
           <Icon.ArrowLeft />
-          Library
+          {languageOf(snippet.id)?.name ?? "Learn"}
         </Button>
         <Tags items={[snippet.language, snippet.concept]} />
         <h1 className={styles.title}>{snippet.title}</h1>

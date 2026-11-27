@@ -77,9 +77,9 @@ function Play({ id, onAdopt }: { id: string | null; onAdopt: (id: string) => voi
     return (
       <div className={styles.error}>
         <p>{state.message}</p>
-        <Button href="/" variant="secondary">
+        <Button href="/learn/" variant="secondary">
           <Icon.ArrowLeft />
-          Back to library
+          Back to Learn
         </Button>
       </div>
     );

@@ -50,7 +50,7 @@ export default function StatsView() {
         <PageHead title="Stats" />
         <div className={styles.empty}>
           <p>No runs yet. Finish one and your speed history, weak keys and achievements show up here.</p>
-          <Button href="/" variant="primary">
+          <Button href="/learn/" variant="primary">
             Pick a snippet
             <Icon.ArrowRight />
           </Button>

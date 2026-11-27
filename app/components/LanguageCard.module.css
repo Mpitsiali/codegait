@@ -1,0 +1,111 @@
+/* Language card: a whole-card link. The mark is a key cap like the logo's, and presses on hover. */
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.card:hover {
+  border-color: var(--border-strong);
+  background: var(--raised);
+}
+
+.key {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid var(--accent-line);
+  border-bottom-width: 4px;
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    transform var(--t-fast) var(--ease),
+    border-bottom-width var(--t-fast) var(--ease);
+}
+.card:hover .key {
+  transform: translateY(3px);
+  border-bottom-width: 1px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+}
+.name {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.count {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.blurb {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+.topic {
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+
+.arrow {
+  align-self: center;
+  color: var(--dim);
+  transition:
+    color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.card:hover .arrow {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+@media (max-width: 520px) {
+  .card {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: var(--s-4);
+  }
+  .arrow {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover .key,
+  .card:hover .arrow {
+    transform: none;
+  }
+}

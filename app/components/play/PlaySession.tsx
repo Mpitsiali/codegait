@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { learnHref } from "../../../lib/catalog";
 import { coachMessage } from "../../../lib/coach";
 import {
   keyPoints,
@@ -297,8 +298,8 @@ export default function PlaySession({
               <Icon.Restart />
               Restart
             </Button>
-            <Button href="/" variant="ghost">
-              Quit to library
+            <Button href={learnHref(snippet.id)} variant="ghost">
+              Quit to snippets
             </Button>
           </div>
         </div>

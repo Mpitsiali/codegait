@@ -1,5 +1,5 @@
-import { LibraryPage } from "./components/client";
+import { LearnHub } from "./components/LearnView";
 
 export default function Home() {
-  return <LibraryPage />;
+  return <LearnHub />;
 }

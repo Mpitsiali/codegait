@@ -117,7 +117,7 @@ function Editor({ id, from }: { id: string | null; from: string | null }) {
         title={editId ? "Edit snippet" : "Add your own code"}
         sub="Paste plain code, or let an AI split it into explained steps first."
       >
-        <Button href="/" variant="ghost">
+        <Button href="/learn/" variant="ghost">
           Cancel
         </Button>
       </PageHead>

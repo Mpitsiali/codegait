@@ -3,6 +3,7 @@
  * Snippets are stored as their Markdown source, so format changes only need the parser updated.
  */
 
+import { catalogOrder } from "./catalog.ts";
 import { examples } from "./examples.ts";
 import { parseSnippet, toMarkdown } from "./format.ts";
 import { removeSnippetProgress } from "./progress.ts";
@@ -88,8 +89,11 @@ export const loadDraft = (): string => readJSON(DRAFT_KEY, "", (v) => str(v, "")
 export const saveDraft = (text: string) => writeJSON(DRAFT_KEY, text);
 export const clearDraft = () => removeKey(DRAFT_KEY);
 
-/** Library order: your snippets (newest first), then the examples. */
-export const libraryOrder = (): string[] => [...listEntries().map((e) => e.id), ...examples.map((e) => e.id)];
+/** Library order: your snippets (newest first), then the built-ins in Learn page order. */
+export const libraryOrder = (): string[] => [
+  ...listEntries().map((e) => e.id),
+  ...catalogOrder(),
+];
 
 /** The snippet after `id` in library order, wrapping round; the first one if `id` isn't in the library. */
 export function nextSnippetId(id: string): string | undefined {

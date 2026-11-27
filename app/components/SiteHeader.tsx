@@ -7,7 +7,7 @@ import { Button, Icon } from "./ui";
 import styles from "./SiteHeader.module.css";
 
 const NAV = [
-  { href: "/", label: "Library", match: (p: string) => p === "/" || p.startsWith("/play") },
+  { href: "/learn/", label: "Learn", match: (p: string) => p.startsWith("/learn") || p.startsWith("/play") },
   { href: "/stats/", label: "Stats", match: (p: string) => p.startsWith("/stats") },
 ];
 
