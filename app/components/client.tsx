@@ -12,3 +12,4 @@ export const StatsPage = dynamic(() => import("./StatsView"), { ssr: false, load
 export const HeaderBadge = dynamic(() => import("./HeaderBadge"), { ssr: false });
 export const YourSnippets = dynamic(() => import("./YourSnippets"), { ssr: false, loading });
 export const LanguageList = dynamic(() => import("./LanguageList"), { ssr: false, loading });
+export const ContinueStrip = dynamic(() => import("./ContinueStrip"), { ssr: false });

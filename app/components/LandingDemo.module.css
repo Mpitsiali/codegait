@@ -1,0 +1,124 @@
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: var(--s-4);
+  align-items: start;
+}
+.pane {
+  min-width: 0;
+}
+/* The code area (CodePane's second child) gets a fixed height of 6 lines, so switching scenes never
+   moves the page. Overflow is clipped: the demo never scrolls. */
+.pane > div > div:nth-child(2) {
+  height: calc(6 * 0.95rem * 1.8 + 2rem);
+  overflow: hidden;
+}
+
+.lang {
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+.title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.explain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  animation: open var(--t-med) var(--ease);
+}
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+.label {
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.prose {
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+}
+
+/* Last keys typed, as key caps. The newest presses down, like the logo. */
+.keys {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-2);
+  height: 2.6rem;
+}
+.key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.1rem;
+  height: 2.1rem;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  white-space: pre;
+}
+.key:nth-last-child(n + 4) {
+  opacity: 0.45;
+}
+.wide {
+  font-size: var(--fs-xs);
+}
+.pressed {
+  border-color: var(--accent-line);
+  color: var(--accent);
+  animation: press 160ms var(--ease) both;
+}
+@keyframes press {
+  40% {
+    transform: translateY(2px);
+    border-bottom-width: 1px;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .explain {
+    order: -1;
+  }
+}
+@media (max-width: 560px) {
+  .keys {
+    display: none;
+  }
+}

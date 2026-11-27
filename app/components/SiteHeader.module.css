@@ -87,7 +87,8 @@
   .header {
     gap: var(--s-3);
   }
-  .brand {
+  /* Narrow screens: just the key cap, still a link home. */
+  .brand > span:last-child {
     display: none;
   }
 }

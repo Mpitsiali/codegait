@@ -27,6 +27,7 @@ export default function CodePane({
   header,
   notes,
   beforeNotes,
+  followCaret = true,
 }: {
   target: string;
   /** Null before the run starts: the code is shown untyped. */
@@ -46,6 +47,8 @@ export default function CodePane({
   notes?: string[];
   /** Notes for the `before` lines. */
   beforeNotes?: string[];
+  /** Scroll the caret into view as it moves. Off for the landing demo, which must never scroll the page. */
+  followCaret?: boolean;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const lines = toLines(target);
@@ -72,11 +75,11 @@ export default function CodePane({
 
   // Keep the caret visible: long lines scroll sideways, long snippets scroll the page.
   useEffect(() => {
-    if (!live) return;
+    if (!live || !followCaret) return;
     boxRef.current
       ?.querySelector("[data-caret]")
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [cursor, live]);
+  }, [cursor, live, followCaret]);
 
   /** One character cell. The caret cell is keyed by `nudge` so its shake animation replays. */
   function cell(i: number, content: ReactNode) {
