@@ -35,6 +35,209 @@ export const examples: Snippet[] = [
     },
   },
   {
+    id: "ex-python-dict-word-count",
+    title: "Count words with a dict",
+    language: "Python",
+    concept: "Dicts",
+    summary:
+      "A dict maps keys to values, which makes it the natural tool for counting. " +
+      "`dict.get(key, default)` reads a key that may not exist yet, and `sorted` with a `key` function orders the results by count.",
+    blocks: [
+      {
+        code: "def word_counts(text):\n    counts = {}",
+        explain: "A function that takes a string and returns a dict of `{word: how many times it appears}`. It starts empty.",
+      },
+      {
+        code: "    for word in text.lower().split():\n        counts[word] = counts.get(word, 0) + 1  # 0 the first time\n    return counts",
+        explain:
+          "`.lower()` makes \"The\" and \"the\" the same word; `.split()` with no argument splits on any whitespace. `counts.get(word, 0)` returns the current count, or `0` for a word not seen yet, then one is added.",
+      },
+      {
+        code: 'counts = word_counts("the cat and the hat and the bat")\ntop = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)  # biggest first',
+        explain:
+          "`.items()` gives `(word, count)` pairs. `key=lambda kv: kv[1]` sorts by the count, and `reverse=True` puts the biggest first. Words with the same count keep their original order, because Python's sort is stable.",
+      },
+      {
+        code: "for word, n in top[:2]:\n    print(word, n)",
+        explain: "`top[:2]` slices off the first two pairs, and the loop unpacks each pair into `word` and `n`. It prints `the 3`, then `and 2`.",
+      },
+    ],
+    quiz: {
+      question: "What happens if you replace the .get() line with counts[word] += 1?",
+      options: [
+        "KeyError on the first word",
+        "Every count starts at 1 instead of 0",
+        "Every count stays at 0",
+        "It works exactly the same",
+      ],
+      answer: 0,
+      why: "+= reads the old value first, and a new word has none, so the dict raises KeyError. .get(word, 0) returns 0 for a missing key instead. (collections.Counter does this counting for you.)",
+    },
+  },
+  {
+    id: "ex-python-errors",
+    title: "Catch, re-raise, clean up",
+    language: "Python",
+    concept: "Exceptions",
+    summary:
+      "`try` runs code that might fail, `except` handles specific errors, `else` runs only when nothing failed, and `finally` always runs. " +
+      "`raise ... from err` turns a low-level error into your own, while keeping the original as its cause.",
+    blocks: [
+      {
+        code: "class ConfigError(Exception):\n    pass",
+        explain:
+          "Your own exception type. Callers can catch `ConfigError` without caring whether the real problem was a missing key or a bad number.",
+      },
+      {
+        code: 'def read_port(settings):\n    try:\n        port = int(settings["port"])  # may raise KeyError or ValueError',
+        explain:
+          "Two things can go wrong on this one line: the key may be missing (`KeyError`), or the text may not be a number (`ValueError` from `int`).",
+      },
+      {
+        code: '    except KeyError:\n        raise ConfigError("port is missing") from None\n    except ValueError as err:\n        raise ConfigError(f"bad port: {settings[\'port\']!r}") from err  # keep the cause',
+        explain:
+          "Each `except` catches one error type. `from err` stores the original error as `__cause__`, so the traceback shows both. `from None` hides it on purpose. `!r` shows the value with quotes, like `'80a'`.",
+      },
+      {
+        code: '    else:\n        return port  # only if nothing was raised\n    finally:\n        print("checked port")  # runs no matter what',
+        explain:
+          "`else` keeps the success path out of the `try`, so a bug there is not caught by mistake. `finally` runs on every way out: return, error or re-raise.",
+      },
+      {
+        code: 'try:\n    read_port({"port": "80a"})\nexcept ConfigError as err:\n    print("config:", err, "| cause:", type(err.__cause__).__name__)',
+        explain:
+          "`\"80a\"` is not a number, so `int` raises `ValueError`, which becomes a `ConfigError`. The caller catches only `ConfigError`, and can still see what caused it.",
+      },
+    ],
+    quiz: {
+      question: "Which line is printed first?",
+      options: [
+        "checked port",
+        "config: bad port: '80a' | cause: ValueError",
+        "config: port is missing | cause: NoneType",
+        "Nothing: the error is swallowed",
+      ],
+      answer: 0,
+      why: "finally runs as the ConfigError leaves read_port, before the caller's except block receives it. So 'checked port' comes first, then the config line.",
+    },
+  },
+  {
+    id: "ex-python-generators",
+    title: "Stream values with yield",
+    language: "Python",
+    concept: "Generators",
+    summary:
+      "A function with `yield` is a generator: calling it runs nothing yet. Each time a value is asked for, it runs until the next `yield`, hands the value out and pauses. " +
+      "That makes endless sequences safe, as long as you only take what you need.",
+    blocks: [
+      {
+        code: "from itertools import islice",
+        explain: "`islice` slices any iterator, even an endless one, without building a list first.",
+      },
+      {
+        code: "def fibonacci():\n    a, b = 0, 1\n    while True:  # never ends on its own\n        yield a  # pause here and hand out a\n        a, b = b, a + b",
+        explain:
+          "`a, b = b, a + b` updates both at once, using the old values on the right. The loop never ends, but that is fine: the function pauses at `yield` until the next value is requested.",
+      },
+      {
+        code: "gen = fibonacci()  # nothing runs yet\nprint(next(gen), next(gen), next(gen))",
+        explain: "Calling `fibonacci()` only creates the generator. Each `next(gen)` runs it to the next `yield`. This prints `0 1 1`.",
+      },
+      {
+        code: "print(list(islice(gen, 5)))  # take the next 5 only",
+        explain:
+          "`islice(gen, 5)` takes five more values and stops, and `list` collects them. The generator carries on from where it paused.",
+      },
+    ],
+    quiz: {
+      question: "What does the last line print?",
+      options: ["[2, 3, 5, 8, 13]", "[0, 1, 1, 2, 3]", "Nothing: it never finishes", "[1, 2, 3, 5, 8]"],
+      answer: 0,
+      why: "The generator remembers where it paused. Three values (0, 1, 1) were already taken with next(), so islice continues from 2, and stops after five.",
+    },
+  },
+  {
+    id: "ex-python-dataclasses",
+    title: "Less boilerplate with dataclasses",
+    language: "Python",
+    concept: "Dataclasses",
+    summary:
+      "`@dataclass` writes `__init__`, `__repr__` and `__eq__` for you from the fields you list. " +
+      "Mutable defaults like lists need `field(default_factory=...)`, so each object gets its own.",
+    blocks: [
+      {
+        code: "from dataclasses import dataclass, field",
+        explain: "`dataclass` is the decorator; `field` customises a single field.",
+      },
+      {
+        code: "@dataclass\nclass Order:\n    customer: str",
+        explain:
+          "Each annotated class attribute becomes a field. `customer` has no default, so it is required: `Order()` without it raises `TypeError`.",
+      },
+      {
+        code: "    items: list[str] = field(default_factory=list)  # a new list per order\n    paid: bool = False",
+        explain:
+          "`default_factory=list` calls `list()` for every new `Order`. `paid` has a plain default, which is fine for immutable values like `False`.",
+      },
+      {
+        code: 'a = Order("ada", ["tea"])\nb = Order("ada", ["tea"])\nprint(a == b)  # compares fields, not identity\nprint(a)',
+        explain:
+          "The generated `__eq__` compares field by field, so two separate objects with the same data are equal. The generated `__repr__` prints `Order(customer='ada', items=['tea'], paid=False)`.",
+      },
+    ],
+    quiz: {
+      question: "Why field(default_factory=list) instead of items: list[str] = []?",
+      options: [
+        "So every Order gets its own new list",
+        "A list can't have a type hint otherwise",
+        "It makes items a required field",
+        "It keeps the list sorted",
+      ],
+      answer: 0,
+      why: "A plain [] default would be one list shared by every Order, so adding to one would change them all. dataclass refuses it with a ValueError; default_factory makes a fresh list each time.",
+    },
+  },
+  {
+    id: "ex-python-context-managers",
+    title: "Clean up with a with-block",
+    language: "Python",
+    concept: "Context managers",
+    summary:
+      "A `with` block runs setup code before its body and cleanup code after it, even if the body fails. " +
+      "`@contextmanager` lets you write one as a generator: code before `yield` is the setup, code after it is the cleanup.",
+    blocks: [
+      {
+        code: "import time\nfrom contextlib import contextmanager",
+        explain: "`time.perf_counter()` is the clock for measuring short durations. `contextmanager` turns a generator into something `with` can use.",
+      },
+      {
+        code: "@contextmanager\ndef timer(label):\n    start = time.perf_counter()  # runs when the with starts\n    try:\n        yield  # the with-block body runs here",
+        explain:
+          "Everything before `yield` runs when the `with` starts. At `yield`, control goes to the body of the `with` block. `try` is there so the cleanup still runs if the body fails.",
+      },
+      {
+        code: '    finally:\n        took = time.perf_counter() - start  # runs on the way out\n        print(f"{label}: {took:.2f}s")',
+        explain:
+          "`finally` runs when the body ends, normally or with an error. `:.2f` formats the number with two decimals.",
+      },
+      {
+        code: 'with timer("sleep"):\n    time.sleep(0.1)',
+        explain: "The body sleeps for a tenth of a second. When it ends, the timer prints something like `sleep: 0.10s`.",
+      },
+    ],
+    quiz: {
+      question: "If the body of the with-block raises an error, what happens?",
+      options: [
+        "The time is printed, then the error carries on",
+        "Nothing is printed and the error carries on",
+        "The error is swallowed and nothing is printed",
+        "The time is printed and the error is swallowed",
+      ],
+      answer: 0,
+      why: "The error is re-raised inside the generator at yield. finally runs, so the time is printed, and since nothing catches the error it keeps going up to the caller.",
+    },
+  },
+  {
     id: "ex-go-goroutines-waitgroup",
     title: "Fan out work with goroutines and a WaitGroup",
     language: "Go",
