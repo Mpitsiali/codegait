@@ -60,3 +60,18 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
+
+/* Full note (code comment) for the line being typed. */
+.lineNote {
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--border);
+}
+.lineNote .label,
+.panel > div:last-child > .label {
+  margin-bottom: var(--s-1);
+}
+.lineNoteText {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  animation: open var(--t-med) var(--ease);
+}

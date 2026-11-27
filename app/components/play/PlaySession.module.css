@@ -31,6 +31,27 @@
   gap: var(--s-4);
   min-width: 0;
 }
+/* Notes need width beside the code: keep the explanation above the code below 1500px. */
+.withExplain.hasNotes {
+  grid-template-columns: 16rem minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "side explain"
+    "side main";
+}
+.withExplain.hasNotes .explainArea {
+  position: static;
+}
+@media (min-width: 1500px) {
+  .withExplain.hasNotes {
+    grid-template-columns: 16rem minmax(0, 1fr) 20rem;
+    grid-template-rows: none;
+    grid-template-areas: "side main explain";
+  }
+  .withExplain.hasNotes .explainArea {
+    position: sticky;
+  }
+}
 @media (max-width: 1199px) {
   .withExplain {
     grid-template-columns: 16rem minmax(0, 1fr);
@@ -45,7 +66,8 @@
 }
 @media (max-width: 900px) {
   .layout,
-  .withExplain {
+  .withExplain,
+  .withExplain.hasNotes {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-template-areas:

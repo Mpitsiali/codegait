@@ -25,6 +25,8 @@ export default function CodePane({
   nudge,
   overlay,
   header,
+  notes,
+  beforeNotes,
 }: {
   target: string;
   /** Null before the run starts: the code is shown untyped. */
@@ -40,23 +42,51 @@ export default function CodePane({
   /** Drawn over the code (countdown, step done, paused). Outside the scroll area so it is never clipped. */
   overlay?: ReactNode;
   header: ReactNode;
+  /** One note per line of `target` (code comments, never typed); "" for none. */
+  notes?: string[];
+  /** Notes for the `before` lines. */
+  beforeNotes?: string[];
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const lines = toLines(target);
   const prevLines = before.flatMap((code) => code.split("\n"));
   const cursor = engine?.cursor ?? -1;
 
+  // Notes column: line up every note at the same column, just past the longest line.
+  const hasNotes = !!notes?.some(Boolean) || !!beforeNotes?.some(Boolean);
+  const width = (t: string) => t.replace(/\t/g, "    ").length;
+  const cols = hasNotes
+    ? Math.max(0, ...prevLines.map(width), ...lines.map((l) => width(l.text))) +
+      1
+    : 0;
+  const note = (text: string | undefined, active: boolean) =>
+    hasNotes && (
+      <span
+        className={cx(styles.note, active && styles.noteActive)}
+        title={text || undefined}
+      >
+        {text}
+      </span>
+    );
+  const textStyle = hasNotes ? { minWidth: `${cols}ch` } : undefined;
+
   // Keep the caret visible: long lines scroll sideways, long snippets scroll the page.
   useEffect(() => {
     if (!live) return;
-    boxRef.current?.querySelector("[data-caret]")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    boxRef.current
+      ?.querySelector("[data-caret]")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [cursor, live]);
 
   /** One character cell. The caret cell is keyed by `nudge` so its shake animation replays. */
   function cell(i: number, content: ReactNode) {
     if (i === cursor && live) {
       return (
-        <span key={`caret-${i}-${nudge}`} data-caret="" className={cx(styles.caret, nudge > 0 && styles.nudge)}>
+        <span
+          key={`caret-${i}-${nudge}`}
+          data-caret=""
+          className={cx(styles.caret, nudge > 0 && styles.nudge)}
+        >
           {content}
         </span>
       );
@@ -64,7 +94,10 @@ export default function CodePane({
     const ch = target[i];
     const auto = isAuto(target, i) && ch !== " " && ch !== "\t";
     return (
-      <span key={i} className={auto ? styles.auto : i < cursor ? styles.typed : undefined}>
+      <span
+        key={i}
+        className={auto ? styles.auto : i < cursor ? styles.typed : undefined}
+      >
         {content}
       </span>
     );
@@ -77,20 +110,34 @@ export default function CodePane({
         {prevLines.map((text, i) => (
           <div key={`p${i}`} className={cx(styles.line, styles.doneLine)}>
             <span className={styles.gutter}>{i + 1}</span>
-            <span className={styles.text}>{text || " "}</span>
+            <span className={styles.text} style={textStyle}>
+              {text || " "}
+            </span>
+            {note(beforeNotes?.[i], false)}
           </div>
         ))}
         {lines.map((line, li) => {
           const end = line.start + line.text.length; // index of this line's "\n"
           const onLine = cursor >= line.start && cursor <= end;
           return (
-            <div key={li} className={cx(styles.line, onLine && live && styles.lineActive)}>
+            <div
+              key={li}
+              className={cx(styles.line, onLine && live && styles.lineActive)}
+            >
               <span className={styles.gutter}>{prevLines.length + li + 1}</span>
-              <span className={styles.text}>
+              <span className={styles.text} style={textStyle}>
                 {line.text.split("").map((ch, ci) => cell(line.start + ci, ch))}
                 {end < target.length &&
-                  cell(end, end === cursor && live ? <span className={styles.enter}>↵</span> : " ")}
+                  cell(
+                    end,
+                    end === cursor && live ? (
+                      <span className={styles.enter}>↵</span>
+                    ) : (
+                      " "
+                    ),
+                  )}
               </span>
+              {note(notes?.[li], onLine && engine !== null)}
             </div>
           );
         })}

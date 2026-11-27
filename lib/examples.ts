@@ -117,17 +117,17 @@ export const examples: Snippet[] = [
       "and `errors.Is` looks through that wrapping to find it.",
     blocks: [
       {
-        code: 'var ErrNotFound = errors.New("not found")',
+        code: 'var ErrNotFound = errors.New("not found") // one shared error value',
         explain:
           "A sentinel error: one shared value callers can compare against. By convention its name starts with `Err`.",
       },
       {
-        code: 'func find(users map[string]int, name string) (int, error) {\n\tage, ok := users[name]\n\tif !ok {\n\t\treturn 0, fmt.Errorf("find %q: %w", name, ErrNotFound)\n\t}\n\treturn age, nil\n}',
+        code: 'func find(users map[string]int, name string) (int, error) {\n\tage, ok := users[name] // ok is false if the name is missing\n\tif !ok {\n\t\t// add context, keep the original error inside\n\t\treturn 0, fmt.Errorf("find %q: %w", name, ErrNotFound)\n\t}\n\treturn age, nil // nil error means success\n}',
         explain:
           "Two return values: the result and an error. The \"comma ok\" lookup tells a missing key apart from a zero value. `%q` quotes the name; `%w` wraps `ErrNotFound` so it can still be detected.",
       },
       {
-        code: 'func main() {\n\tusers := map[string]int{"ada": 36}\n\t_, err := find(users, "tim")\n\tif errors.Is(err, ErrNotFound) {\n\t\tfmt.Println("missing:", err)\n\t}\n}',
+        code: 'func main() {\n\tusers := map[string]int{"ada": 36}\n\t_, err := find(users, "tim") // tim is not in the map\n\tif errors.Is(err, ErrNotFound) { // looks inside the wrapping\n\t\tfmt.Println("missing:", err)\n\t}\n}',
         explain:
           "`_` discards the age. `errors.Is` unwraps the error chain, so it matches even though `err` is a new, wrapped error. Plain `err == ErrNotFound` would be false here.",
       },

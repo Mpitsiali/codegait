@@ -10,6 +10,8 @@ export interface Settings {
   sprintSecs: SprintSecs;
   keyboard: boolean;
   sound: boolean;
+  /** The AI prompt on the Add code page asks for code comments (shown as notes beside the code). */
+  promptComments: boolean;
 }
 
 // Storage keys keep the old "codetyper." prefix so saved snippets and progress survive the rename.
@@ -19,7 +21,7 @@ const SECS: SprintSecs[] = [30, 60, 120];
 
 export function defaultSettings(): Settings {
   const wide = typeof window === "undefined" || window.matchMedia("(min-width: 900px)").matches;
-  return { playMode: "rounds", sprintSecs: 60, keyboard: wide, sound: false };
+  return { playMode: "rounds", sprintSecs: 60, keyboard: wide, sound: false, promptComments: true };
 }
 
 function sanitize(v: unknown): Settings | null {
@@ -30,6 +32,7 @@ function sanitize(v: unknown): Settings | null {
     sprintSecs: SECS.includes(v.sprintSecs as SprintSecs) ? (v.sprintSecs as SprintSecs) : d.sprintSecs,
     keyboard: typeof v.keyboard === "boolean" ? v.keyboard : d.keyboard,
     sound: typeof v.sound === "boolean" ? v.sound : d.sound,
+    promptComments: typeof v.promptComments === "boolean" ? v.promptComments : d.promptComments,
   };
 }
 

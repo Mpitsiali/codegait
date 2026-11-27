@@ -1,8 +1,10 @@
 import { expect, type Page } from "@playwright/test";
+import { withNotes } from "../lib/comments.ts";
 import { examples } from "../lib/examples.ts";
 
 export const PY = examples.find((e) => e.id === "ex-python-list-comprehension")!;
-export const GO_ERRORS = examples.find((e) => e.id === "ex-go-errors")!;
+/** Code comments are never typed, so tests type the snippet with comments removed. */
+export const GO_ERRORS = withNotes(examples.find((e) => e.id === "ex-go-errors")!).snippet;
 
 /** Type code the way a person would: the app fills leading indentation, so skip it after each Enter. */
 export async function typeCode(page: Page, code: string) {

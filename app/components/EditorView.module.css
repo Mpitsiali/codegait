@@ -57,6 +57,11 @@
   font-size: var(--fs-sm);
   line-height: 1.6;
 }
+.hint {
+  margin-top: calc(-1 * var(--s-2));
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
 .row {
   display: flex;
   gap: var(--s-2);

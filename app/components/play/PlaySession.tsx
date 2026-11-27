@@ -34,6 +34,7 @@ import {
   saveSettings,
   type Settings,
 } from "../../../lib/settings";
+import { withNotes } from "../../../lib/comments";
 import { blockIndexAt, type Snippet } from "../../../lib/snippets";
 import { Button, Icon, Kbd, Notice, Stars, cx, withKeys } from "../ui";
 import CodePane from "./CodePane";
@@ -67,7 +68,12 @@ export default function PlaySession({
   /** Records the run; the returned outcome (new best, achievements) shows on the results screen. */
   onFinish: (summary: RunSummary) => RunOutcome | undefined;
 }) {
-  const steps = useMemo(() => snippet.blocks.map((b) => b.code), [snippet]);
+  // Code comments are pulled out (never typed) and shown as notes beside their line.
+  const annotated = useMemo(() => withNotes(snippet), [snippet]);
+  const steps = useMemo(
+    () => annotated.snippet.blocks.map((b) => b.code),
+    [annotated],
+  );
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const configFor = useCallback(
     (s: Settings): PlayConfig => ({
@@ -212,10 +218,26 @@ export default function PlaySession({
   }
   progress = Math.min(1, Math.max(0, progress));
 
+  // Notes for the lines in the code pane, and the full note of the line being typed.
+  const perStep = rounds && phase !== "start";
+  const paneNotes = perStep
+    ? annotated.notes[state.round]
+    : annotated.notes.flat();
+  const beforeNotes = perStep
+    ? annotated.notes.slice(0, state.round).flat()
+    : [];
+  const cursorLine = engine
+    ? paneTarget.slice(0, engine.cursor).split("\n").length - 1
+    : -1;
+  const lineNote =
+    engine && phase !== "start" && phase !== "results"
+      ? (paneNotes[cursorLine] ?? "")
+      : "";
+
   const activeStep = rounds
     ? state.round
     : engine
-      ? blockIndexAt(snippet, engine.cursor)
+      ? blockIndexAt(annotated.snippet, engine.cursor)
       : 0;
   const typing = phase === "playing" || phase === "countdown";
   const nextChar =
@@ -356,11 +378,19 @@ export default function PlaySession({
         ? 0
         : activeStep;
   const currentStep = results ? -1 : rounds ? doneSteps : activeStep;
-  // The right panel only makes sense while there's an explanation to read.
-  const showExplain = !results && snippet.blocks.some((b) => b.explain);
+  // The right panel only makes sense while there's an explanation or a note to read.
+  const hasExplanations = snippet.blocks.some((b) => b.explain);
+  const hasNotes = annotated.count > 0;
+  const showExplain = !results && (hasExplanations || hasNotes);
 
   return (
-    <div className={cx(styles.layout, showExplain && styles.withExplain)}>
+    <div
+      className={cx(
+        styles.layout,
+        showExplain && styles.withExplain,
+        hasNotes && styles.hasNotes,
+      )}
+    >
       <div className={styles.sideArea}>
         <SidePanel
           snippet={snippet}
@@ -385,6 +415,9 @@ export default function PlaySession({
             snippet={snippet}
             current={currentStep}
             breakNext={rounds && inBreak}
+            showStep={hasExplanations}
+            hasNotes={hasNotes}
+            lineNote={lineNote}
           />
         </div>
       )}
@@ -452,6 +485,8 @@ export default function PlaySession({
               nudge={nudge}
               overlay={overlay}
               header={header}
+              notes={paneNotes}
+              beforeNotes={beforeNotes}
             />
 
             {settings.keyboard && phase !== "start" && (

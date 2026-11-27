@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
-import { AI_PROMPT } from "../../lib/prompt";
+import { aiPrompt } from "../../lib/prompt";
 import { encodeShare } from "../../lib/share";
 import styles from "./ui.module.css";
 
@@ -323,8 +323,15 @@ export function CopyButton({
   );
 }
 
-export function CopyPromptButton() {
-  return <CopyButton label="Copy the AI prompt" doneLabel="Copied. Paste it into your AI" getText={() => AI_PROMPT} icon={<Icon.Copy />} />;
+export function CopyPromptButton({ comments }: { comments: boolean }) {
+  return (
+    <CopyButton
+      label="Copy the AI prompt"
+      doneLabel="Copied. Paste it into your AI"
+      getText={() => aiPrompt({ comments })}
+      icon={<Icon.Copy />}
+    />
+  );
 }
 
 export function ShareButton({ markdown, size = "sm", iconOnly = false }: { markdown: string; size?: Size; iconOnly?: boolean }) {
@@ -341,11 +348,11 @@ export function ShareButton({ markdown, size = "sm", iconOnly = false }: { markd
   );
 }
 
-export function PromptDetails() {
+export function PromptDetails({ comments }: { comments: boolean }) {
   return (
     <details className={styles.details}>
       <summary>See the prompt</summary>
-      <pre className={styles.promptText}>{AI_PROMPT}</pre>
+      <pre className={styles.promptText}>{aiPrompt({ comments })}</pre>
     </details>
   );
 }

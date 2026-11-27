@@ -53,6 +53,33 @@
   white-space: pre;
 }
 
+/* Notes: code comments shown beside their line, never typed. One line each; full text on hover
+   (and in the right panel for the current line). */
+.note {
+  flex: none;
+  width: 20rem;
+  margin-left: var(--s-3);
+  padding-left: var(--s-3);
+  border-left: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: var(--fs-xs);
+  /* same line box as the code (0.95rem x 1.8), so the note sits level with its line */
+  line-height: calc(0.95rem * 1.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--t-fast) var(--ease);
+}
+.note:hover {
+  white-space: normal;
+  color: var(--text);
+}
+.noteActive {
+  color: var(--text);
+  border-left-color: var(--accent);
+}
+
 .typed {
   color: var(--text);
 }
